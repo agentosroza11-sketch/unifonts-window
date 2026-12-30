@@ -745,23 +745,6 @@
                     </StackPanel>
 
                     <StackPanel
-                        Background="Transparent"
-                        Orientation="Horizontal"
-                        Spacing="5"
-                        Tapped="OnHintsSettingsTapped">
-                        <TextBlock
-                            FontSize="11"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                            Text="Ctrl+," />
-                        <TextBlock
-                            x:Name="HintSettingsText"
-                            FontSize="11"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Text="Settings" />
-                    </StackPanel>
-
-                    <StackPanel
                         x:Name="SecondaryHintShortcuts"
                         Background="Transparent"
                         Orientation="Horizontal"

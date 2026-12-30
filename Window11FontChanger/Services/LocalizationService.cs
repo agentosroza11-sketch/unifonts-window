@@ -62,7 +62,6 @@ public sealed class LocalizationService
         ["hint_pick"] = "Pick",
         ["hint_apply"] = "Apply",
         ["hint_all"] = "All",
-        ["hint_settings"] = "Settings",
         ["hint_shortcuts"] = "Shortcuts",
         ["hint_hide"] = "Hide Bar",
 
@@ -207,7 +206,6 @@ public sealed class LocalizationService
         ["hint_pick"] = "ជ្រើស",
         ["hint_apply"] = "អនុវត្ត",
         ["hint_all"] = "ទាំងអស់",
-        ["hint_settings"] = "ការកំណត់",
         ["hint_shortcuts"] = "ផ្លូវកាត់",
         ["hint_hide"] = "លាក់របារ",
 

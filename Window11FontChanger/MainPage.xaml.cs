@@ -200,7 +200,6 @@ public sealed partial class MainPage : Page
         HintPickText.Text = _loc.Get("hint_pick");
         HintApplyText.Text = _loc.Get("hint_apply");
         HintAllText.Text = _loc.Get("hint_all");
-        HintSettingsText.Text = _loc.Get("hint_settings");
         HintShortcutsText.Text = _loc.Get("hint_shortcuts");
         HintHideText.Text = _loc.Get("hint_hide");
         HintsCopyrightText.Text = $"v{_loc.Get("version")} · {_loc.Get("footer_copyright")}";
@@ -376,11 +375,6 @@ public sealed partial class MainPage : Page
     private async void OnOpenShortcutsClick(object sender, RoutedEventArgs e)
     {
         await OpenShortcutsDialogAsync();
-    }
-
-    private async void OnHintsSettingsTapped(object sender, TappedRoutedEventArgs e)
-    {
-        await OpenSettingsDialogAsync();
     }
 
     private async void OnHintsShortcutsTapped(object sender, TappedRoutedEventArgs e)
