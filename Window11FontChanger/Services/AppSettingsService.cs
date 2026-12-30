@@ -12,16 +12,35 @@ public enum AppThemeMode
 
 public sealed class AppSettings
 {
+    public const string DefaultPrimaryFont = "Segoe UI";
+    public const string DefaultKhmerFont = "AgentosUI";
+    public const double DefaultUiFontSize = 11.0;
+    public const double DefaultLineHeight = 1.25;
+
     public AppLanguage Language { get; set; } = AppLanguage.Khmer;
     public AppThemeMode ThemeMode { get; set; } = AppThemeMode.System;
     public bool ShowShortcutHintsBar { get; set; } = true;
-    public double KhmerLineHeight { get; set; } = 1.45;
+    public string PrimaryFont { get; set; } = DefaultPrimaryFont;
+    public string KhmerFont { get; set; } = DefaultKhmerFont;
+    public double UiFontSize { get; set; } = DefaultUiFontSize;
+    public double KhmerLineHeight { get; set; } = DefaultLineHeight;
+
+    public void Normalize()
+    {
+        PrimaryFont = string.IsNullOrWhiteSpace(PrimaryFont) ? DefaultPrimaryFont : PrimaryFont.Trim();
+        KhmerFont = string.IsNullOrWhiteSpace(KhmerFont) ? DefaultKhmerFont : KhmerFont.Trim();
+        UiFontSize = Math.Round(Math.Clamp(UiFontSize, 8.0, 20.0), 1);
+        KhmerLineHeight = Math.Round(Math.Clamp(KhmerLineHeight, 1.0, 2.2), 2);
+    }
 
     public AppSettings Clone() => new()
     {
         Language = Language,
         ThemeMode = ThemeMode,
         ShowShortcutHintsBar = ShowShortcutHintsBar,
+        PrimaryFont = PrimaryFont,
+        KhmerFont = KhmerFont,
+        UiFontSize = UiFontSize,
         KhmerLineHeight = KhmerLineHeight
     };
 }
@@ -56,7 +75,7 @@ public static class AppSettingsService
                 return new AppSettings();
             }
 
-            loaded.KhmerLineHeight = Math.Clamp(loaded.KhmerLineHeight, 1.15, 2.2);
+            loaded.Normalize();
             return loaded;
         }
         catch
@@ -76,7 +95,7 @@ public static class AppSettingsService
                 Directory.CreateDirectory(dir);
             }
 
-            settings.KhmerLineHeight = Math.Clamp(settings.KhmerLineHeight, 1.15, 2.2);
+            settings.Normalize();
             string json = JsonSerializer.Serialize(settings, JsonOptions);
             File.WriteAllText(path, json);
         }

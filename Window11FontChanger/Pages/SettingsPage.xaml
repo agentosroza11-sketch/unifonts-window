@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Window11FontChanger.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid x:Name="PageRoot">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="LayoutStates">
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="640" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="NarrowState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="OuterPaddingGrid.Padding" Value="16,12,16,24" />
+                        <Setter Target="SubtitleText.Visibility" Value="Collapsed" />
+                        <Setter Target="LanguageCombo.MinWidth" Value="140" />
+                        <Setter Target="ThemeCombo.MinWidth" Value="140" />
+                        <Setter Target="PrimaryFontCombo.MinWidth" Value="140" />
+                        <Setter Target="KhmerFontCombo.MinWidth" Value="140" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="OuterPaddingGrid" Padding="28,20,28,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="920" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Spacing="24">
+                    <!-- Page Header -->
+                    <StackPanel Spacing="4">
+                        <TextBlock
+                            x:Name="PageTitleText"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="Settings" />
+                        <TextBlock
+                            x:Name="SubtitleText"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Manage display language, theme, Khmer preview typography, and app information."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Appearance Section -->
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            x:Name="AppearanceSectionHeader"
+                            Margin="0,0,0,4"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="Appearance" />
+
+                        <!-- Display Language Card -->
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE774;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="LanguageHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="Display Language" />
+                                    <TextBlock
+                                        x:Name="LanguageDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Switch interface language between Khmer and English."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <ComboBox
+                                    x:Name="LanguageCombo"
+                                    Grid.Column="2"
+                                    MinWidth="180"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LabeledBy="{x:Bind LanguageHeaderText}"
+                                    SelectionChanged="OnLanguageSelectionChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- App Theme Card -->
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE790;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="ThemeHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="App Theme" />
+                                    <TextBlock
+                                        x:Name="ThemeDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Automatically sync with Windows or choose Light / Dark mode."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <ComboBox
+                                    x:Name="ThemeCombo"
+                                    Grid.Column="2"
+                                    MinWidth="180"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LabeledBy="{x:Bind ThemeHeaderText}"
+                                    SelectionChanged="OnThemeSelectionChanged" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Fonts & Khmer Section -->
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            x:Name="FontsSectionHeader"
+                            Margin="0,0,0,4"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="Fonts &amp; Khmer" />
+
+                        <!-- Primary Font Card -->
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE8D2;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="PrimaryFontHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="Primary Font" />
+                                    <TextBlock
+                                        x:Name="PrimaryFontDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Default Latin and interface font across the app (default: Segoe UI)."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <ComboBox
+                                    x:Name="PrimaryFontCombo"
+                                    Grid.Column="2"
+                                    MinWidth="180"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LabeledBy="{x:Bind PrimaryFontHeaderText}"
+                                    SelectionChanged="OnPrimaryFontSelectionChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Khmer Font Card -->
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xF2B7;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="KhmerFontHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="Khmer Font" />
+                                    <TextBlock
+                                        x:Name="KhmerFontDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Default Khmer Unicode font used across the app (default: AgentosUI)."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <ComboBox
+                                    x:Name="KhmerFontCombo"
+                                    Grid.Column="2"
+                                    MinWidth="180"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LabeledBy="{x:Bind KhmerFontHeaderText}"
+                                    SelectionChanged="OnKhmerFontSelectionChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- App Font Size Card -->
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE8E9;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="UiFontSizeHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="App Font Size (pt)" />
+                                    <TextBlock
+                                        x:Name="UiFontSizeDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Base typography size for app text and previews (default: 11 pt)."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <NumberBox
+                                    x:Name="UiFontSizeBox"
+                                    Grid.Column="2"
+                                    Width="132"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.LabeledBy="{x:Bind UiFontSizeHeaderText}"
+                                    LargeChange="2"
+                                    Maximum="20"
+                                    Minimum="8"
+                                    SmallChange="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="11"
+                                    ValueChanged="OnUiFontSizeChanged" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Line Height & Live Preview Expander -->
+                        <Expander
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            IsExpanded="True">
+                            <Expander.Header>
+                                <Grid Padding="0,6,0,6" ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <FontIcon
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        FontSize="18"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE8E8;" />
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Spacing="2">
+                                        <TextBlock
+                                            x:Name="KhmerLineHeightHeaderText"
+                                            Style="{StaticResource BodyTextBlockStyle}"
+                                            Text="Line Height" />
+                                        <TextBlock
+                                            x:Name="KhmerLineHeightDescText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Default 1.25× line height for balanced Latin and Khmer text spacing."
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <NumberBox
+                                        x:Name="KhmerLineHeightBox"
+                                        Grid.Column="2"
+                                        Width="132"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.LabeledBy="{x:Bind KhmerLineHeightHeaderText}"
+                                        LargeChange="0.1"
+                                        Maximum="2.2"
+                                        Minimum="1.0"
+                                        SmallChange="0.05"
+                                        SpinButtonPlacementMode="Inline"
+                                        Value="1.25"
+                                        ValueChanged="OnKhmerLineHeightChanged" />
+                                </Grid>
+                            </Expander.Header>
+
+                            <StackPanel Spacing="10">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        x:Name="KhmerSampleHeaderText"
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="Live App Typography Preview" />
+
+                                    <Button
+                                        x:Name="ResetTypographyButton"
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Click="OnResetTypographyClick"
+                                        Content="Reset to Default"
+                                        Style="{StaticResource SubtleButtonStyle}" />
+                                </Grid>
+
+                                <TextBlock
+                                    x:Name="PrimarySamplePreviewText"
+                                    LineStackingStrategy="BlockLineHeight"
+                                    Text="The quick brown fox jumps over the lazy dog 0123456789"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    x:Name="KhmerSamplePreviewText"
+                                    LineStackingStrategy="BlockLineHeight"
+                                    Text="ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា — ក្ដីស្រឡាញ់ ឆ្នាំ២០២៦ ០១២៣៤៥៦៧៨៩"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+
+                    <!-- Help & Shortcuts Section -->
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            x:Name="HelpSectionHeader"
+                            Margin="0,0,0,4"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="Help &amp; Shortcuts" />
+
+                        <Border Padding="16,14,16,14" Style="{StaticResource FluentCardBorderStyle}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE765;" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="2">
+                                    <TextBlock
+                                        x:Name="ShortcutsHeaderText"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="Keyboard Shortcuts" />
+                                    <TextBlock
+                                        x:Name="ShortcutsDescText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="View keyboard shortcuts for applying fonts, switching presets, and navigating Unifonts."
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <Button
+                                    x:Name="ViewShortcutsButton"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Click="OnViewShortcutsClick"
+                                    Content="View shortcuts" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- About Section -->
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            x:Name="AboutSectionHeader"
+                            Margin="0,0,0,4"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="About" />
+
+                        <Border Padding="16,16,16,16" Style="{StaticResource FluentCardBorderStyle}">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Image
+                                        x:Name="AboutLogoImage"
+                                        Grid.Column="0"
+                                        Width="44"
+                                        Height="44"
+                                        VerticalAlignment="Center"
+                                        Stretch="Uniform" />
+
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Spacing="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock
+                                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                                Text="Unifonts" />
+                                            <Border Style="{StaticResource KeycapBorderStyle}">
+                                                <TextBlock
+                                                    x:Name="AboutVersionBadge"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="v5.4.0" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock
+                                            x:Name="AboutTaglineText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Windows 11 System Font Manager &amp; Khmer Unicode Pack"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        x:Name="OpenSettingsFolderButton"
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Click="OnOpenSettingsFolderClick"
+                                        Content="Open settings folder"
+                                        Style="{StaticResource SubtleButtonStyle}" />
+                                </Grid>
+
+                                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock
+                                        x:Name="AboutArchText"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        x:Name="AboutSettingsPathText"
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        TextWrapping="Wrap" />
+                                    <StackPanel
+                                        Margin="0,6,0,0"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                        <TextBlock
+                                            x:Name="AboutCopyrightText"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Copyright © by agentech" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="·" />
+                                        <TextBlock
+                                            x:Name="AboutDeveloperText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Developed by agentos" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Page>

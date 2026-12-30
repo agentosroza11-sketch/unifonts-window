@@ -1,8 +1,18 @@
 using Microsoft.UI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Graphics;
+using Windows.System;
+using Windows.UI.Core;
 using Windows.UI.ViewManagement;
+using Window11FontChanger.Dialogs;
+using Window11FontChanger.Models;
+using Window11FontChanger.Pages;
 using Window11FontChanger.Services;
 
 namespace Window11FontChanger;
@@ -10,7 +20,10 @@ namespace Window11FontChanger;
 public sealed partial class MainWindow : Window
 {
     private readonly UISettings _uiSettings = new();
-    private AppThemeMode _themeMode = AppThemeMode.System;
+    private AppThemeMode _themeMode;
+    private bool _dialogOpen;
+
+    public FontSessionService Session { get; } = new();
 
     public event EventHandler<ElementTheme>? EffectiveThemeChanged;
 
@@ -18,7 +31,9 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
-        Title = "Unifonts";
+        _themeMode = Session.Settings.ThemeMode;
+
+        Title = Session.Loc.Get("window_title");
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
@@ -31,21 +46,46 @@ public sealed partial class MainWindow : Window
         ConfigureWindowSizeAndPosition();
 
         _uiSettings.ColorValuesChanged += OnSystemColorValuesChanged;
-        Closed += (_, _) => _uiSettings.ColorValuesChanged -= OnSystemColorValuesChanged;
+        Closed += OnWindowClosed;
 
-        RootGrid.Loaded += (_, _) => UpdateTitleBarColors();
+        Session.LocalizationChanged += OnSessionLocalizationChanged;
+        Session.ThemeModeChanged += OnSessionThemeModeChanged;
+        Session.UiTypographyChanged += OnSessionUiTypographyChanged;
+        Session.FontsStateChanged += OnSessionFontsStateChanged;
+
+        RootGrid.Loaded += OnRootLoaded;
         RootGrid.ActualThemeChanged += (_, _) =>
         {
             UpdateTitleBarColors();
             EffectiveThemeChanged?.Invoke(this, EffectiveTheme);
         };
 
-        RootFrame.Navigate(typeof(MainPage), this);
+        ApplyThemeMode(_themeMode);
+        ApplyUiTypography();
+        ApplyShellLocalization();
+        UpdatePendingBadge();
     }
 
-    public AppThemeMode ThemeMode => _themeMode;
+    private void OnRootLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateTitleBarColors();
+        ApplyShellLocalization();
 
-    public ElementTheme RequestedRootTheme => RootGrid.RequestedTheme;
+        if (ContentFrame.Content is null)
+        {
+            RootNavView.SelectedItem = NavSystemFontsItem;
+            ContentFrame.Navigate(typeof(SystemFontsPage), this, new SuppressNavigationTransitionInfo());
+        }
+    }
+
+    private void OnWindowClosed(object sender, WindowEventArgs args)
+    {
+        _uiSettings.ColorValuesChanged -= OnSystemColorValuesChanged;
+        Session.LocalizationChanged -= OnSessionLocalizationChanged;
+        Session.ThemeModeChanged -= OnSessionThemeModeChanged;
+        Session.UiTypographyChanged -= OnSessionUiTypographyChanged;
+        Session.FontsStateChanged -= OnSessionFontsStateChanged;
+    }
 
     public ElementTheme EffectiveTheme
     {
@@ -63,6 +103,13 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    public ElementTheme CurrentDialogTheme => _themeMode switch
+    {
+        AppThemeMode.Dark => ElementTheme.Dark,
+        AppThemeMode.Light => ElementTheme.Light,
+        _ => IsSystemDarkTheme() ? ElementTheme.Dark : ElementTheme.Light
+    };
+
     public static ElementTheme ToElementTheme(AppThemeMode mode) => mode switch
     {
         AppThemeMode.Dark => ElementTheme.Dark,
@@ -70,14 +117,60 @@ public sealed partial class MainWindow : Window
         _ => ElementTheme.Default
     };
 
-    public ElementTheme ResolveDialogTheme(AppThemeMode mode) => mode switch
-    {
-        AppThemeMode.Dark => ElementTheme.Dark,
-        AppThemeMode.Light => ElementTheme.Light,
-        _ => IsSystemDarkTheme() ? ElementTheme.Dark : ElementTheme.Light
-    };
+    public static FontFamily GetUiFontFamily(AppLanguage language) =>
+        new("Segoe UI, AgentosUI, Leelawadee UI");
 
-    public void SetThemeMode(AppThemeMode mode)
+    private void OnSessionThemeModeChanged(object? sender, AppThemeMode mode)
+    {
+        ApplyThemeMode(mode);
+    }
+
+    private void OnSessionLocalizationChanged(object? sender, EventArgs e)
+    {
+        ApplyShellLocalization();
+    }
+
+    private void OnSessionUiTypographyChanged(object? sender, EventArgs e)
+    {
+        ApplyUiTypography();
+    }
+
+    private void ApplyUiTypography()
+    {
+        var fontFamily = Session.GetUiFontFamily();
+        double fontSize = Session.GetUiFontDipSize();
+
+        AppTitleBar.FontFamily = fontFamily;
+        AppTitleBar.FontSize = fontSize;
+
+        RootNavView.FontFamily = fontFamily;
+        RootNavView.FontSize = fontSize;
+
+        NavSystemFontsItem.FontFamily = fontFamily;
+        NavSystemFontsItem.FontSize = fontSize;
+
+        NavFontExplorerItem.FontFamily = fontFamily;
+        NavFontExplorerItem.FontSize = fontSize;
+
+        NavShortcutsItem.FontFamily = fontFamily;
+        NavShortcutsItem.FontSize = fontSize;
+
+        if (RootNavView.SettingsItem is NavigationViewItem settingsItem)
+        {
+            settingsItem.FontFamily = fontFamily;
+            settingsItem.FontSize = fontSize;
+        }
+
+        ContentFrame.FontFamily = fontFamily;
+        ContentFrame.FontSize = fontSize;
+    }
+
+    private void OnSessionFontsStateChanged(object? sender, EventArgs e)
+    {
+        UpdatePendingBadge();
+    }
+
+    private void ApplyThemeMode(AppThemeMode mode)
     {
         _themeMode = mode;
         RootGrid.RequestedTheme = ToElementTheme(mode);
@@ -85,26 +178,296 @@ public sealed partial class MainWindow : Window
         EffectiveThemeChanged?.Invoke(this, EffectiveTheme);
     }
 
-    public void SetTitleText(string title)
+    private void ApplyShellLocalization()
     {
-        Title = title;
-        AppTitleBar.Title = title;
+        var loc = Session.Loc;
+        string windowTitle = loc.Get("window_title");
+        Title = windowTitle;
+        AppTitleBar.Title = windowTitle;
+        AppTitleBar.Subtitle = $"v{loc.Get("version")}";
+
+        NavSystemFontsItem.Content = loc.Get("nav_system_fonts");
+        NavFontExplorerItem.Content = loc.Get("nav_font_explorer");
+        NavShortcutsItem.Content = loc.Get("nav_shortcuts");
+
+        if (RootNavView.SettingsItem is NavigationViewItem settingsItem)
+        {
+            settingsItem.Content = loc.Get("nav_settings");
+        }
+
+        ApplyUiTypography();
     }
 
-    private void OnSystemColorValuesChanged(UISettings sender, object args)
+    private void UpdatePendingBadge()
     {
-        if (_themeMode != AppThemeMode.System)
+        int pending = Session.PendingChangesCount;
+        PendingChangesBadge.Value = pending;
+        PendingChangesBadge.Visibility = pending > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public void NavigateToSystemFonts()
+    {
+        if (ContentFrame.CurrentSourcePageType != typeof(SystemFontsPage))
+        {
+            RootNavView.SelectedItem = NavSystemFontsItem;
+            ContentFrame.Navigate(typeof(SystemFontsPage), this, new EntranceNavigationTransitionInfo());
+        }
+    }
+
+    public void NavigateToSettings()
+    {
+        if (ContentFrame.CurrentSourcePageType != typeof(SettingsPage))
+        {
+            RootNavView.SelectedItem = RootNavView.SettingsItem;
+            ContentFrame.Navigate(typeof(SettingsPage), this, new EntranceNavigationTransitionInfo());
+        }
+    }
+
+    private void OnPaneToggleRequested(TitleBar sender, object args)
+    {
+        RootNavView.IsPaneOpen = !RootNavView.IsPaneOpen;
+    }
+
+    private async void OnNavItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer == NavShortcutsItem)
+        {
+            await ShowShortcutsDialogAsync();
+        }
+    }
+
+    private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.IsSettingsSelected)
+        {
+            if (ContentFrame.CurrentSourcePageType != typeof(SettingsPage))
+            {
+                ContentFrame.Navigate(typeof(SettingsPage), this, new EntranceNavigationTransitionInfo());
+            }
+            return;
+        }
+
+        if (args.SelectedItemContainer is NavigationViewItem { Tag: string tag })
+        {
+            Type? targetType = tag switch
+            {
+                "fonts" => typeof(SystemFontsPage),
+                "explorer" => typeof(FontExplorerPage),
+                _ => null
+            };
+
+            if (targetType is not null && ContentFrame.CurrentSourcePageType != targetType)
+            {
+                ContentFrame.Navigate(targetType, this, new EntranceNavigationTransitionInfo());
+            }
+        }
+    }
+
+    public async Task ShowShortcutsDialogAsync()
+    {
+        if (_dialogOpen || RootGrid.XamlRoot is null)
         {
             return;
         }
 
+        _dialogOpen = true;
+        try
+        {
+            var dialog = new ShortcutsDialog(
+                Session.Loc,
+                Session.GetUiFontFamily(),
+                Session.GetUiFontDipSize(),
+                RootGrid.XamlRoot,
+                CurrentDialogTheme);
+            await dialog.ShowAsync();
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    public async Task<FontSpec?> ShowFontPickerDialogAsync(string title, FontSpec initialFont)
+    {
+        if (_dialogOpen || RootGrid.XamlRoot is null)
+        {
+            return null;
+        }
+
+        _dialogOpen = true;
+        try
+        {
+            var installed = await Session.GetInstalledFontsAsync();
+            var dialog = new FontPickerDialog(
+                title,
+                initialFont,
+                installed,
+                Session.Loc,
+                Session.GetUiFontFamily(),
+                Session.GetUiFontDipSize(),
+                Session.Settings.KhmerLineHeight,
+                RootGrid.XamlRoot,
+                CurrentDialogTheme);
+
+            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+            {
+                return dialog.SelectedFont;
+            }
+
+            return null;
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
+
+    private async void OnRootPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_dialogOpen)
+        {
+            return;
+        }
+
+        bool ctrl = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(CoreVirtualKeyStates.Down);
+        bool shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+            .HasFlag(CoreVirtualKeyStates.Down);
+
+        if (!ctrl)
+        {
+            return;
+        }
+
+        if (shift)
+        {
+            switch (e.Key)
+            {
+                case VirtualKey.A:
+                    e.Handled = true;
+                    await HandleGlobalChangeAllAsync();
+                    break;
+                case VirtualKey.D:
+                    e.Handled = true;
+                    HandleGlobalDefaultPreset();
+                    break;
+                case VirtualKey.O:
+                    e.Handled = true;
+                    HandleGlobalAgentOsPreset();
+                    break;
+                case (VirtualKey)191: // OEM_2 ('/' / '?')
+                    e.Handled = true;
+                    await ShowShortcutsDialogAsync();
+                    break;
+            }
+        }
+        else
+        {
+            switch (e.Key)
+            {
+                case VirtualKey.S:
+                    e.Handled = true;
+                    HandleGlobalApply();
+                    break;
+                case VirtualKey.R:
+                    e.Handled = true;
+                    HandleGlobalReload();
+                    break;
+                case (VirtualKey)188: // OEM_COMMA (',')
+                    e.Handled = true;
+                    NavigateToSettings();
+                    break;
+            }
+        }
+    }
+
+    private void HandleGlobalApply()
+    {
+        if (ContentFrame.Content is SystemFontsPage fontsPage)
+        {
+            fontsPage.ApplyCurrentFonts();
+        }
+        else
+        {
+            Session.ApplyToWindows();
+        }
+    }
+
+    private void HandleGlobalReload()
+    {
+        if (ContentFrame.Content is SystemFontsPage fontsPage)
+        {
+            fontsPage.ReloadSystemFonts();
+        }
+        else
+        {
+            Session.LoadSystemFonts();
+        }
+    }
+
+    private void HandleGlobalDefaultPreset()
+    {
+        if (ContentFrame.Content is SystemFontsPage fontsPage)
+        {
+            fontsPage.ApplyDefaultPreset();
+        }
+        else
+        {
+            Session.ApplyDefaultPreset();
+        }
+    }
+
+    private void HandleGlobalAgentOsPreset()
+    {
+        if (ContentFrame.Content is SystemFontsPage fontsPage)
+        {
+            fontsPage.ApplyAgentOsPreset();
+        }
+        else
+        {
+            Session.ApplyAgentOsPreset();
+        }
+    }
+
+    private async Task HandleGlobalChangeAllAsync()
+    {
+        if (ContentFrame.Content is SystemFontsPage fontsPage)
+        {
+            await fontsPage.OpenChangeAllDialogAsync();
+            return;
+        }
+
+        FontSpec initial = Session.Elements.FirstOrDefault()?.Font ?? FontSpec.WindowsDefault;
+        FontSpec? picked = await ShowFontPickerDialogAsync(Session.Loc.Get("select_font_all"), initial);
+        if (picked is not null)
+        {
+            Session.ApplyFontToAll(picked);
+        }
+    }
+
+    private void OnSystemColorValuesChanged(UISettings sender, object args)
+    {
         DispatcherQueue?.TryEnqueue(() =>
         {
-            // Re-sync title bar and notify surfaces when Windows switches Light/Dark
-            RootGrid.RequestedTheme = ElementTheme.Default;
+            if (_themeMode == AppThemeMode.System)
+            {
+                RootGrid.RequestedTheme = ElementTheme.Default;
+            }
             UpdateTitleBarColors();
             EffectiveThemeChanged?.Invoke(this, EffectiveTheme);
         });
+    }
+
+    private static bool IsHighContrastEnabled()
+    {
+        try
+        {
+            return new AccessibilitySettings().HighContrast;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private bool IsSystemDarkTheme()
@@ -128,8 +491,20 @@ public sealed partial class MainWindow : Window
         }
 
         var titleBar = AppWindow.TitleBar;
-        bool isDark = EffectiveTheme == ElementTheme.Dark;
+        if (IsHighContrastEnabled())
+        {
+            titleBar.ButtonForegroundColor = null;
+            titleBar.ButtonHoverForegroundColor = null;
+            titleBar.ButtonPressedForegroundColor = null;
+            titleBar.ButtonInactiveForegroundColor = null;
+            titleBar.ButtonHoverBackgroundColor = null;
+            titleBar.ButtonPressedBackgroundColor = null;
+            titleBar.ButtonBackgroundColor = null;
+            titleBar.ButtonInactiveBackgroundColor = null;
+            return;
+        }
 
+        bool isDark = EffectiveTheme == ElementTheme.Dark;
         titleBar.ButtonForegroundColor = isDark ? Colors.White : Colors.Black;
         titleBar.ButtonHoverForegroundColor = isDark ? Colors.White : Colors.Black;
         titleBar.ButtonPressedForegroundColor = isDark ? Colors.White : Colors.Black;
@@ -149,7 +524,7 @@ public sealed partial class MainWindow : Window
     private void ConfigureWindowSizeAndPosition()
     {
         double scale = Win32FontMetricsService.GetScreenDpi() / 96.0;
-        int targetWidth = (int)Math.Round(1040 * scale);
+        int targetWidth = (int)Math.Round(1120 * scale);
         int targetHeight = (int)Math.Round(740 * scale);
 
         var displayArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
@@ -173,8 +548,8 @@ public sealed partial class MainWindow : Window
         {
             presenter.IsResizable = true;
             presenter.IsMaximizable = true;
-            presenter.PreferredMinimumWidth = (int)Math.Round(540 * scale);
-            presenter.PreferredMinimumHeight = (int)Math.Round(580 * scale);
+            presenter.PreferredMinimumWidth = (int)Math.Round(380 * scale);
+            presenter.PreferredMinimumHeight = (int)Math.Round(500 * scale);
         }
     }
 }

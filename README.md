@@ -6,7 +6,7 @@ A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 
 
 ## Features
 
-- **Native Windows 11 UI (WinUI 3 + Mica)**: Clean Fluent Design master-detail workspace with Mica backdrop, custom title bar, responsive breakpoints (`>= 760px` split inspector / `< 760px` compact stack), and rounded modals (`16px` corners with right-side `×` close button).
+- **Native Windows 11 UI (WinUI 3 + Mica)**: Built with standard WinUI 3 Fluent Design controls — `TitleBar` integrated with a responsive `NavigationView` shell (wide, compact, and minimal phone-width modes), `MicaBackdrop`, native `CommandBar` with automatic overflow, `InfoBadge` pending change indicator, and stock `ContentDialog`s.
 - **Full System Font Customization**: Reads and applies Windows system fonts via `SystemParametersInfoW` (`NONCLIENTMETRICSW` and `LOGFONTW`) for all 6 Windows UI elements:
   - **Font Icon**
   - **Font Message boxes**
@@ -15,12 +15,12 @@ A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 
   - **Font Title Bars**
   - **Font Palette Titles**
 - **Live Bilingual Inspector & Khmer Glyph Verification**: Inspect the selected element with live **English** and **Khmer (`ភាសាខ្មែរ`)** previews, configurable Khmer line height (`1.45×` default so stacked Coeng subscripts never clip), and real-time Khmer Unicode glyph checks (`ក` U+1780, Coeng `្` U+17D2, `ែ` U+17C2, `០` U+17E0).
-- **Rounded Sidebar Settings Modal (`Ctrl+,`)**:
-  - **Appearance**: Bilingual **Khmer (default) / English** language selector (plus sidebar footer quick toggle), **System Default / Dark / Light** app theme sync (live-updating with Windows `UISettings.ColorValuesChanged`), and Shortcut Hints Bar toggle.
-  - **Fonts & Khmer**: Khmer line height control, glyph verification `InfoBar`, and live sample preview.
-  - **About**: Version, architecture info, and Agentech / AgentOS copyright card.
+- **Font Explorer**: Browse all installed Windows fonts with a virtualized list, instant live search, Khmer & AgentOS filter, custom preview text input, real-time Khmer Unicode glyph check, and one-click assignment to all or individual system elements.
+- **Native Settings Page (`Ctrl+,`)**:
+  - **Appearance**: Live **Khmer (default) / English** display language switcher and **System Default / Light / Dark** app theme sync (live-updating with Windows `UISettings.ColorValuesChanged` and high-contrast support).
+  - **Fonts & Khmer**: Expandable Khmer preview line-height control (`1.2× – 2.0×`) with live Khmer sample preview.
+  - **Help & About**: Keyboard Shortcuts dialog (`Ctrl+Shift+?`), settings folder launcher, version & architecture details, and Agentech / AgentOS credits.
   - Settings automatically persist in `%LOCALAPPDATA%\Unifonts\settings.json`.
-- **Keyboard Shortcuts & Toggleable Rounded Hints Bar (`Ctrl+Shift+H` / `Ctrl+Shift+?`)**: Quick shortcuts for applying, reloading, switching presets, opening Settings, and viewing the full Shortcuts Cheat Sheet modal.
 - **One-Click Presets**:
   - **AgentOS**: Switch all elements to `AgentosUI`.
   - **Default**: Restore Windows 11 default (`Segoe UI`, 9 pt).
@@ -116,10 +116,11 @@ Compiled installers are written to `dist/`.
 ```text
 ├── Window11FontChanger/       # WinUI 3 C# desktop application (.NET 10)
 │   ├── Assets/                # Fluent AppIcon.ico and AppLogo.png
-│   ├── Dialogs/               # FontPickerDialog, SettingsDialog, ShortcutsDialog
-│   ├── Models/                # FontSpec and FontElementItem
+│   ├── Dialogs/               # FontPickerDialog, ShortcutsDialog
+│   ├── Models/                # FontSpec, FontElementItem, FontFamilyItem
+│   ├── Pages/                 # SystemFontsPage, FontExplorerPage, SettingsPage
 │   ├── Properties/            # win-x64 and win-arm64 publish profiles
-│   └── Services/              # Win32FontMetricsService, LocalizationService, AppSettingsService
+│   └── Services/              # FontSessionService, Win32FontMetricsService, LocalizationService, AppSettingsService
 ├── fonts/                     # Khmer Unicode & AgentOS TrueType font pack
 ├── khmermac/                  # Khmer keyboard layout installer
 ├── .github/workflows/         # Automated x64, ARM64 & Universal CI/CD pipeline

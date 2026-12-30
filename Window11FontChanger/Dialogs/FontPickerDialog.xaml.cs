@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Window11FontChanger.Models;
@@ -9,11 +8,10 @@ namespace Window11FontChanger.Dialogs;
 
 public sealed partial class FontPickerDialog : ContentDialog
 {
-    private readonly List<string> _allFamilies;
+    private readonly List<FontFamilyItem> _allFamilies;
     private readonly LocalizationService _loc;
     private readonly double _khmerLineHeight;
     private string _selectedFamily;
-    private bool _khmerOnlyFilter;
     private bool _isInitialized;
 
     public FontSpec SelectedFont { get; private set; }
@@ -21,8 +19,10 @@ public sealed partial class FontPickerDialog : ContentDialog
     public FontPickerDialog(
         string title,
         FontSpec initialFont,
-        IReadOnlyList<string> installedFamilies,
+        IReadOnlyList<FontFamilyItem> installedFamilies,
         LocalizationService loc,
+        FontFamily uiFontFamily,
+        double uiFontDipSize,
         double khmerLineHeight,
         XamlRoot xamlRoot,
         ElementTheme theme)
@@ -30,23 +30,20 @@ public sealed partial class FontPickerDialog : ContentDialog
         InitializeComponent();
 
         _loc = loc;
-        _khmerLineHeight = Math.Clamp(khmerLineHeight, 1.2, 2.0);
-        DialogTitleText.Text = title;
+        _khmerLineHeight = Math.Clamp(khmerLineHeight, 1.0, 2.2);
+        Title = title;
         PrimaryButtonText = loc.Get("dialog_ok");
         CloseButtonText = loc.Get("dialog_cancel");
-        AutomationProperties.SetName(ModalCloseButton, loc.Get("a11y_close_modal"));
         XamlRoot = xamlRoot;
         RequestedTheme = theme;
-
-        FontFamily = loc.CurrentLanguage == AppLanguage.Khmer
-            ? new FontFamily("AgentosUI, Leelawadee UI, Segoe UI Variable, Segoe UI")
-            : new FontFamily("Segoe UI Variable, Segoe UI");
+        FontFamily = uiFontFamily;
+        FontSize = uiFontDipSize;
 
         _allFamilies = [.. installedFamilies];
         if (!string.IsNullOrWhiteSpace(initialFont.Family) &&
-            !_allFamilies.Contains(initialFont.Family, StringComparer.OrdinalIgnoreCase))
+            !_allFamilies.Any(f => string.Equals(f.Name, initialFont.Family, StringComparison.OrdinalIgnoreCase)))
         {
-            _allFamilies.Insert(0, initialFont.Family);
+            _allFamilies.Insert(0, new FontFamilyItem(initialFont.Family));
         }
 
         _selectedFamily = initialFont.Family;
@@ -54,8 +51,7 @@ public sealed partial class FontPickerDialog : ContentDialog
 
         FontFamilyLabel.Text = loc.Get("font_family");
         SearchBox.PlaceholderText = loc.Get("search_fonts");
-        FilterAllToggle.Content = loc.Get("filter_all");
-        FilterKhmerToggle.Content = loc.Get("filter_khmer");
+        KhmerFilterCheckBox.Content = loc.Get("filter_khmer");
         SizeBox.Header = loc.Get("font_size");
         WeightCombo.Header = loc.Get("font_weight");
         ItalicSwitch.Header = loc.Get("font_italic");
@@ -84,76 +80,24 @@ public sealed partial class FontPickerDialog : ContentDialog
         UpdatePreview();
     }
 
-    private static bool IsKhmerOrAgentOsFont(string family) =>
-        family.Contains("Khmer", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Agent", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("AgKhmer", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("DaunPenh", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("MoolBoran", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Leelawadee", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Noto Sans Khmer", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Kantumruy", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Battambang", StringComparison.OrdinalIgnoreCase) ||
-        family.Contains("Hanuman", StringComparison.OrdinalIgnoreCase);
-
     private void PopulateFontList(string filter)
     {
-        FontListView.Items.Clear();
-
-        IEnumerable<string> source = _khmerOnlyFilter
-            ? _allFamilies.Where(IsKhmerOrAgentOsFont)
+        IEnumerable<FontFamilyItem> source = KhmerFilterCheckBox.IsChecked == true
+            ? _allFamilies.Where(f => f.IsKhmerOrAgentOs)
             : _allFamilies;
 
         if (!string.IsNullOrWhiteSpace(filter))
         {
             string trimmed = filter.Trim();
-            source = source.Where(f => f.Contains(trimmed, StringComparison.OrdinalIgnoreCase));
+            source = source.Where(f => f.Name.Contains(trimmed, StringComparison.OrdinalIgnoreCase));
         }
 
-        List<string> matches = source.ToList();
+        List<FontFamilyItem> matches = source.ToList();
         FontsCountText.Text = _loc.Format("fonts_count", matches.Count);
+        FontListView.ItemsSource = matches;
 
-        ListViewItem? toSelect = null;
-        foreach (string family in matches)
-        {
-            var rowGrid = new Grid { ColumnSpacing = 12 };
-            rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            var nameText = new TextBlock
-            {
-                Text = family,
-                FontFamily = new FontFamily(family),
-                FontSize = 14,
-                VerticalAlignment = VerticalAlignment.Center,
-                TextTrimming = TextTrimming.CharacterEllipsis
-            };
-
-            var sampleText = new TextBlock
-            {
-                Text = "Aa កខ",
-                FontFamily = new FontFamily(family),
-                FontSize = 13,
-                Opacity = 0.65,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            Grid.SetColumn(sampleText, 1);
-
-            rowGrid.Children.Add(nameText);
-            rowGrid.Children.Add(sampleText);
-
-            var item = new ListViewItem
-            {
-                Tag = family,
-                Content = rowGrid
-            };
-            FontListView.Items.Add(item);
-
-            if (string.Equals(family, _selectedFamily, StringComparison.OrdinalIgnoreCase))
-            {
-                toSelect = item;
-            }
-        }
+        FontFamilyItem? toSelect = matches.FirstOrDefault(f =>
+            string.Equals(f.Name, _selectedFamily, StringComparison.OrdinalIgnoreCase));
 
         if (toSelect is not null)
         {
@@ -164,35 +108,25 @@ public sealed partial class FontPickerDialog : ContentDialog
 
     private void OnSearchTextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        if (!_isInitialized)
+        if (_isInitialized)
         {
-            return;
+            PopulateFontList(sender.Text);
         }
-
-        PopulateFontList(sender.Text);
     }
 
-    private void OnFilterAllClick(object sender, RoutedEventArgs e)
+    private void OnKhmerFilterChanged(object sender, RoutedEventArgs e)
     {
-        _khmerOnlyFilter = false;
-        FilterAllToggle.IsChecked = true;
-        FilterKhmerToggle.IsChecked = false;
-        PopulateFontList(SearchBox.Text);
-    }
-
-    private void OnFilterKhmerClick(object sender, RoutedEventArgs e)
-    {
-        _khmerOnlyFilter = true;
-        FilterAllToggle.IsChecked = false;
-        FilterKhmerToggle.IsChecked = true;
-        PopulateFontList(SearchBox.Text);
+        if (_isInitialized)
+        {
+            PopulateFontList(SearchBox.Text);
+        }
     }
 
     private void OnFontListSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_isInitialized && FontListView.SelectedItem is ListViewItem { Tag: string family })
+        if (_isInitialized && FontListView.SelectedItem is FontFamilyItem item)
         {
-            _selectedFamily = family;
+            _selectedFamily = item.Name;
             UpdatePreview();
         }
     }
@@ -219,11 +153,6 @@ public sealed partial class FontPickerDialog : ContentDialog
         {
             UpdatePreview();
         }
-    }
-
-    private void OnModalCloseClick(object sender, RoutedEventArgs e)
-    {
-        Hide();
     }
 
     private void UpdatePreview()

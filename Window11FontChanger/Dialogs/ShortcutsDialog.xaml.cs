@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Window11FontChanger.Services;
@@ -12,6 +11,8 @@ public sealed partial class ShortcutsDialog : ContentDialog
 {
     public ShortcutsDialog(
         LocalizationService loc,
+        FontFamily uiFontFamily,
+        double uiFontDipSize,
         XamlRoot xamlRoot,
         ElementTheme theme)
     {
@@ -20,16 +21,13 @@ public sealed partial class ShortcutsDialog : ContentDialog
         XamlRoot = xamlRoot;
         RequestedTheme = theme;
 
-        DialogTitleText.Text = loc.Get("shortcuts_title");
+        Title = loc.Get("shortcuts_title");
         CloseButtonText = loc.Get("btn_close");
-        AutomationProperties.SetName(ModalCloseButton, loc.Get("a11y_close_modal"));
+        FontFamily = uiFontFamily;
+        FontSize = uiFontDipSize;
 
         GroupFontsHeader.Text = loc.Get("shortcuts_group_fonts");
         GroupAppHeader.Text = loc.Get("shortcuts_group_app");
-
-        FontFamily = loc.CurrentLanguage == AppLanguage.Khmer
-            ? new FontFamily("AgentosUI, Leelawadee UI, Segoe UI Variable, Segoe UI")
-            : new FontFamily("Segoe UI Variable, Segoe UI");
 
         FontsShortcutsList.ItemsSource = new List<ShortcutItem>
         {
@@ -43,14 +41,8 @@ public sealed partial class ShortcutsDialog : ContentDialog
 
         AppShortcutsList.ItemsSource = new List<ShortcutItem>
         {
-            new("Ctrl + Shift + H", loc.Get("sc_hints")),
             new("Ctrl + ,", loc.Get("sc_settings")),
             new("Ctrl + Shift + ?", loc.Get("sc_cheatsheet")),
         };
-    }
-
-    private void OnModalCloseClick(object sender, RoutedEventArgs e)
-    {
-        Hide();
     }
 }

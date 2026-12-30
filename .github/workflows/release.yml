@@ -50,7 +50,7 @@ jobs:
       - name: Publish Unifonts (x64)
         shell: pwsh
         run: |
-          $outDir = Join-Path $PWD "publish\win-x64\"
+          $outDir = (Join-Path $PWD "publish/win-x64") + "/"
           dotnet publish Window11FontChanger/Window11FontChanger.csproj `
             -c Release `
             -p:Platform=x64 `
@@ -59,11 +59,12 @@ jobs:
             -p:WindowsAppSDKSelfContained=true `
             -p:Version="${{ steps.ver.outputs.version }}" `
             -p:PublishDir="$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish Unifonts (ARM64)
         shell: pwsh
         run: |
-          $outDir = Join-Path $PWD "publish\win-arm64\"
+          $outDir = (Join-Path $PWD "publish/win-arm64") + "/"
           dotnet publish Window11FontChanger/Window11FontChanger.csproj `
             -c Release `
             -p:Platform=ARM64 `
@@ -72,6 +73,7 @@ jobs:
             -p:WindowsAppSDKSelfContained=true `
             -p:Version="${{ steps.ver.outputs.version }}" `
             -p:PublishDir="$outDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify published binaries
         shell: pwsh
@@ -92,8 +94,9 @@ jobs:
         run: |
           $iscc = @(
             "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
-            "C:\Program Files\Inno Setup 6\ISCC.exe"
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+          ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
           if (-not $iscc) {
             choco install innosetup -y --no-progress
           }
@@ -103,8 +106,9 @@ jobs:
         run: |
           $iscc = @(
             "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
-            "C:\Program Files\Inno Setup 6\ISCC.exe"
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source)
+          ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
           if (-not $iscc) { throw "ISCC.exe not found" }
 
           $ver = "${{ steps.ver.outputs.numeric_version }}"
