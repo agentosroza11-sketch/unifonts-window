@@ -1,4 +1,4 @@
-# Unifonts (v5.3)
+# Unifonts (v5.4)
 
 A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 10**, and **WinUI 3 (Windows App SDK)** to customize Windows system fonts, bundled with the **Khmer Unicode** font collection and Khmer keyboard layout installer.
 
@@ -6,7 +6,7 @@ A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 
 
 ## Features
 
-- **Native Windows 11 UI (WinUI 3 + Mica)**: Clean Fluent Design interface with Mica backdrop, custom title bar, redesigned Fluent app icon, and responsive layout.
+- **Native Windows 11 UI (WinUI 3 + Mica)**: Clean Fluent Design master-detail workspace with Mica backdrop, custom title bar, responsive breakpoints (`>= 760px` split inspector / `< 760px` compact stack), and rounded modals (`16px` corners with right-side `×` close button).
 - **Full System Font Customization**: Reads and applies Windows system fonts via `SystemParametersInfoW` (`NONCLIENTMETRICSW` and `LOGFONTW`) for all 6 Windows UI elements:
   - **Font Icon**
   - **Font Message boxes**
@@ -14,12 +14,17 @@ A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 
   - **Font Menus**
   - **Font Title Bars**
   - **Font Palette Titles**
-- **Live Font Picker**: Search installed fonts, adjust size (`6–36 pt`), weight (`Light`, `Regular`, `SemiBold`, `Bold`), and `Italic`, with live **English** and **Khmer (`ភាសាខ្មែរ`)** preview text.
+- **Live Bilingual Inspector & Khmer Glyph Verification**: Inspect the selected element with live **English** and **Khmer (`ភាសាខ្មែរ`)** previews, configurable Khmer line height (`1.45×` default so stacked Coeng subscripts never clip), and real-time Khmer Unicode glyph checks (`ក` U+1780, Coeng `្` U+17D2, `ែ` U+17C2, `០` U+17E0).
+- **Rounded Sidebar Settings Modal (`Ctrl+,`)**:
+  - **Appearance**: Bilingual **Khmer (default) / English** language selector (plus sidebar footer quick toggle), **System Default / Dark / Light** app theme sync (live-updating with Windows `UISettings.ColorValuesChanged`), and Shortcut Hints Bar toggle.
+  - **Fonts & Khmer**: Khmer line height control, glyph verification `InfoBar`, and live sample preview.
+  - **About**: Version, architecture info, and Agentech / AgentOS copyright card.
+  - Settings automatically persist in `%LOCALAPPDATA%\Unifonts\settings.json`.
+- **Keyboard Shortcuts & Toggleable Rounded Hints Bar (`Ctrl+Shift+H` / `Ctrl+Shift+?`)**: Quick shortcuts for applying, reloading, switching presets, opening Settings, and viewing the full Shortcuts Cheat Sheet modal.
 - **One-Click Presets**:
-  - **Default**: Restore Windows 11 default (`Segoe UI`, 9 pt).
   - **AgentOS**: Switch all elements to `AgentosUI`.
+  - **Default**: Restore Windows 11 default (`Segoe UI`, 9 pt).
   - **Change All**: Apply a single custom font to all 6 elements at once.
-- **Light & Dark Mode + Bilingual UI**: Equal-sized header buttons for instant **Light / Dark** theme switching and **English (`EN`) / Khmer (`ខ្មែរ`)** language switching.
 - **Native x64 & ARM64 Support**: Built, published, and packaged natively for both `win-x64` and `win-arm64` (plus a universal installer that auto-detects the PC's architecture).
 
 ---
@@ -47,11 +52,11 @@ Every push to `main` or `v*` tag automatically builds and attaches the following
 
 | Package | Target | Description |
 | --- | --- | --- |
-| `Unifonts-5.3-win-universal.exe` | x64 & ARM64 | All-in-one installer (auto-detects architecture) |
-| `Unifonts-5.3-win-x64.exe` | x64 | Windows x64 installer |
-| `Unifonts-5.3-win-arm64.exe` | ARM64 | Windows ARM64 installer |
-| `Unifonts-5.3.0-Portable-win-x64.zip` | x64 | Portable self-contained app |
-| `Unifonts-5.3.0-Portable-win-arm64.zip` | ARM64 | Portable self-contained app |
+| `Unifonts-5.4-win-universal.exe` | x64 & ARM64 | All-in-one installer (auto-detects architecture) |
+| `Unifonts-5.4-win-x64.exe` | x64 | Windows x64 installer |
+| `Unifonts-5.4-win-arm64.exe` | ARM64 | Windows ARM64 installer |
+| `Unifonts-5.4.0-Portable-win-x64.zip` | x64 | Portable self-contained app |
+| `Unifonts-5.4.0-Portable-win-arm64.zip` | ARM64 | Portable self-contained app |
 
 ---
 
@@ -93,13 +98,13 @@ After publishing `publish\win-x64` and `publish\win-arm64`, compile [install_scr
 
 ```powershell
 # Universal Installer (bundles both x64 and ARM64)
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=universal /DMyAppVersion=5.3 /DMyPublishDirX64=publish\win-x64 /DMyPublishDirArm64=publish\win-arm64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=universal /DMyAppVersion=5.4 /DMyPublishDirX64=publish\win-x64 /DMyPublishDirArm64=publish\win-arm64 install_script.iss
 
 # x64-only Installer
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=x64 /DMyAppVersion=5.3 /DMyPublishDir=publish\win-x64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=x64 /DMyAppVersion=5.4 /DMyPublishDir=publish\win-x64 install_script.iss
 
 # ARM64-only Installer
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=arm64 /DMyAppVersion=5.3 /DMyPublishDir=publish\win-arm64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=arm64 /DMyAppVersion=5.4 /DMyPublishDir=publish\win-arm64 install_script.iss
 ```
 
 Compiled installers are written to `dist/`.
@@ -111,21 +116,18 @@ Compiled installers are written to `dist/`.
 ```text
 ├── Window11FontChanger/       # WinUI 3 C# desktop application (.NET 10)
 │   ├── Assets/                # Fluent AppIcon.ico and AppLogo.png
-│   ├── Dialogs/               # FontPickerDialog (live EN/KM preview)
+│   ├── Dialogs/               # FontPickerDialog, SettingsDialog, ShortcutsDialog
 │   ├── Models/                # FontSpec and FontElementItem
 │   ├── Properties/            # win-x64 and win-arm64 publish profiles
-│   └── Services/              # Win32FontMetricsService & LocalizationService
+│   └── Services/              # Win32FontMetricsService, LocalizationService, AppSettingsService
 ├── fonts/                     # Khmer Unicode & AgentOS TrueType font pack
 ├── khmermac/                  # Khmer keyboard layout installer
 ├── .github/workflows/         # Automated x64, ARM64 & Universal CI/CD pipeline
-└── install_script.iss         # Inno Setup 6 installer script (v5.3)
+└── install_script.iss         # Inno Setup 6 installer script (v5.4)
 ```
 
 ---
 
 ## Credits
 
-Developed by **agentos** · Copyright @ by **agentech**
-# Unifonts
-# unifonts
-# unifonts
+Copyright © by **agentech** — Developed by **agentos**

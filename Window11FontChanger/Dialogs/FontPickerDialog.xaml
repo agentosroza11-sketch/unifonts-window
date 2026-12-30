@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="Window11FontChanger.Dialogs.FontPickerDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    CornerRadius="16"
+    DefaultButton="Primary"
+    mc:Ignorable="d">
+
+    <ContentDialog.Resources>
+        <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
+        <x:Double x:Key="ContentDialogMaxWidth">620</x:Double>
+    </ContentDialog.Resources>
+
+    <ContentDialog.Title>
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="10">
+                <FontIcon
+                    FontSize="18"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    Glyph="&#xE8D2;" />
+                <TextBlock
+                    x:Name="DialogTitleText"
+                    VerticalAlignment="Center"
+                    FontSize="19"
+                    FontWeight="SemiBold"
+                    Text="Select Font"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+
+            <Button
+                x:Name="ModalCloseButton"
+                Grid.Column="1"
+                AutomationProperties.Name="Close dialog"
+                Click="OnModalCloseClick"
+                Style="{StaticResource ModalCloseButtonStyle}">
+                <FontIcon FontSize="12" Glyph="&#xE8BB;" />
+            </Button>
+        </Grid>
+    </ContentDialog.Title>
+
+    <StackPanel MinWidth="440" Spacing="10">
+        <!-- Font Family Header + Count -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="FontFamilyLabel"
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Text="Font family" />
+
+            <TextBlock
+                x:Name="FontsCountText"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="0 fonts" />
+        </Grid>
+
+        <!-- Search + Quick Filter Pills -->
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <AutoSuggestBox
+                x:Name="SearchBox"
+                Grid.Column="0"
+                PlaceholderText="Search installed fonts..."
+                QueryIcon="Find"
+                TextChanged="OnSearchTextChanged" />
+
+            <ToggleButton
+                x:Name="FilterAllToggle"
+                Grid.Column="1"
+                Click="OnFilterAllClick"
+                Content="All Fonts"
+                IsChecked="True"
+                Style="{StaticResource FilterPillToggleStyle}" />
+
+            <ToggleButton
+                x:Name="FilterKhmerToggle"
+                Grid.Column="2"
+                Click="OnFilterKhmerClick"
+                Content="Khmer &amp; AgentOS"
+                IsChecked="False"
+                Style="{StaticResource FilterPillToggleStyle}" />
+        </Grid>
+
+        <!-- Installed Fonts List -->
+        <ListView
+            x:Name="FontListView"
+            Height="204"
+            Background="{ThemeResource ControlFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            SelectionChanged="OnFontListSelectionChanged"
+            SelectionMode="Single">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="12,6,12,6" />
+                    <Setter Property="MinHeight" Value="38" />
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+
+        <!-- Size, Weight, Italic Options -->
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <NumberBox
+                x:Name="SizeBox"
+                Grid.Column="0"
+                MinWidth="124"
+                Header="Size (pt)"
+                LargeChange="2"
+                Maximum="36"
+                Minimum="6"
+                SmallChange="1"
+                SpinButtonPlacementMode="Inline"
+                Value="9"
+                ValueChanged="OnSizeValueChanged" />
+
+            <ComboBox
+                x:Name="WeightCombo"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                Header="Weight"
+                SelectionChanged="OnWeightSelectionChanged" />
+
+            <ToggleSwitch
+                x:Name="ItalicSwitch"
+                Grid.Column="2"
+                MinWidth="76"
+                Header="Italic"
+                OffContent=""
+                OnContent=""
+                Toggled="OnItalicToggled" />
+        </Grid>
+
+        <!-- Live Bilingual Preview Card -->
+        <Border
+            Padding="14,12,14,12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+            <StackPanel Spacing="6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        x:Name="PreviewLabel"
+                        Grid.Column="0"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Preview" />
+
+                    <TextBlock
+                        x:Name="SelectedSummaryText"
+                        Grid.Column="1"
+                        FontSize="12"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Text="Segoe UI, 9 pt" />
+                </Grid>
+
+                <TextBlock
+                    x:Name="PreviewEnText"
+                    Text="The quick brown fox jumps over the lazy dog 0123456789"
+                    TextWrapping="Wrap" />
+
+                <TextBlock
+                    x:Name="PreviewKmText"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    LineStackingStrategy="BlockLineHeight"
+                    Text="ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា — ក្ដីស្រឡាញ់ ឆ្នាំ២០២៦ ០១២៣៤៥៦៧៨៩"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</ContentDialog>

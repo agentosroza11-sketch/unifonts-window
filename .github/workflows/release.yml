@@ -34,7 +34,7 @@ jobs:
         run: |
           [xml]$proj = Get-Content "Window11FontChanger/Window11FontChanger.csproj"
           $version = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
-          if (-not $version) { $version = "5.3.0" }
+          if (-not $version) { $version = "5.4.0" }
           if ($env:GITHUB_REF_TYPE -eq "tag") {
             $tag = $env:GITHUB_REF_NAME
             $version = $tag.TrimStart("v")

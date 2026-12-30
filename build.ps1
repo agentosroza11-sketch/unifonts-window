@@ -63,7 +63,7 @@ if (-not $Version) {
     [xml]$proj = Get-Content $CsprojPath
     $Version = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
     if ($Version) { $Version = $Version.Trim() }
-    if (-not $Version) { $Version = "5.3.0" }
+    if (-not $Version) { $Version = "5.4.0" }
 }
 $NumericVersion = ($Version -split '-')[0]
 

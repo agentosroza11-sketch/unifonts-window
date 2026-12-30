@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "5.3"
+  #define MyAppVersion "5.4"
 #endif
 
 ; Supported values for MyArch: "x64", "arm64", or "universal" (bundles both x64 and ARM64)
@@ -35,18 +35,18 @@ OutputDir=dist
 OutputBaseFilename=Unifonts-{#MyAppVersion}-win-{#MyArch}
 DisableProgramGroupPage=yes
 LanguageDetectionMethod=locale
-AppPublisher=agentos
+AppPublisher=agentech (developed by agentos)
 WizardStyle=modern
 AppContact=https://www.facebook.com/agentosroza
 AppSupportPhone=010961629
 CloseApplications=force
 VersionInfoVersion={#MyAppVersion}
-VersionInfoCompany=agentos
+VersionInfoCompany=agentech
 VersionInfoDescription=Unifonts - Developed by agentos
-VersionInfoCopyright=Copyright @ by agentech
+VersionInfoCopyright=Copyright © by agentech — Developed by agentos
 VersionInfoProductName=Unifonts
 VersionInfoProductVersion={#MyAppVersion}
-AppCopyright=Copyright @ by agentech
+AppCopyright=Copyright © by agentech — Developed by agentos
 SetupIconFile=Window11FontChanger\Assets\AppIcon.ico
 UninstallDisplayIcon={app}\Unifonts\Unifonts.exe
 Compression=lzma2/max

@@ -6,273 +6,816 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:Window11FontChanger.Models"
+    PreviewKeyDown="OnPagePreviewKeyDown"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,16" RowSpacing="14">
+    <Grid x:Name="OuterShell">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="WindowWidthStates">
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="760" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="CompactState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="RootLayout.Padding" Value="14,10,14,8" />
+                        <Setter Target="RootLayout.RowSpacing" Value="10" />
+                        <Setter Target="SubtitleText.Visibility" Value="Collapsed" />
+                        <Setter Target="SyncStatusBadge.Visibility" Value="Collapsed" />
+                        <Setter Target="InspectorColumn.Width" Value="0" />
+                        <Setter Target="ContentGrid.ColumnSpacing" Value="0" />
+                        <Setter Target="ContentGrid.RowSpacing" Value="10" />
+                        <Setter Target="InspectorCard.(Grid.Column)" Value="0" />
+                        <Setter Target="InspectorCard.(Grid.Row)" Value="1" />
+                        <Setter Target="InspectorCard.MaxHeight" Value="210" />
+                        <Setter Target="InspectorCard.Padding" Value="12,10,12,10" />
+                        <Setter Target="InspectorTipText.Visibility" Value="Collapsed" />
+                        <Setter Target="InspectorGlyphInfoBar.Visibility" Value="Collapsed" />
+                        <Setter Target="SecondaryHintAll.Visibility" Value="Collapsed" />
+                        <Setter Target="SecondaryHintShortcuts.Visibility" Value="Collapsed" />
+                        <Setter Target="SecondaryHintHide.Visibility" Value="Collapsed" />
+                        <Setter Target="HintsCopyrightText.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+
+            <VisualStateGroup x:Name="SyncStates">
+                <VisualState x:Name="SyncedState">
+                    <VisualState.Setters>
+                        <Setter Target="SyncDot.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <Setter Target="SyncStatusText.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Setter Target="SyncStatusText.FontWeight" Value="Normal" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="PendingChangesState">
+                    <VisualState.Setters>
+                        <Setter Target="SyncDot.Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                        <Setter Target="SyncStatusText.Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <Setter Target="SyncStatusText.FontWeight" Value="SemiBold" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header: Kouprey Logo + Title + Subtitle + Language/Theme Toggles -->
-        <Grid Grid.Row="0" ColumnSpacing="14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!-- Main Workspace -->
+        <Grid
+            x:Name="RootLayout"
+            Grid.Row="0"
+            Padding="22,12,22,10"
+            RowSpacing="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <Image
-                x:Name="LogoImage"
-                Grid.Column="0"
-                Width="44"
-                Height="44"
-                VerticalAlignment="Center"
-                Stretch="Uniform" />
-
-            <StackPanel
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                Spacing="2">
-                <TextBlock
-                    x:Name="TitleText"
-                    Style="{StaticResource TitleTextBlockStyle}"
-                    Text="Unifonts" />
-                <TextBlock
-                    x:Name="SubtitleText"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Customize Windows 11 system fonts for title bars, menus, icons, and more."
-                    TextWrapping="Wrap" />
-            </StackPanel>
-
-            <StackPanel
-                Grid.Column="2"
-                VerticalAlignment="Top"
-                Orientation="Horizontal"
-                Spacing="8">
-                <Button
-                    x:Name="LanguageButton"
-                    Width="44"
-                    Height="36"
-                    Padding="0"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="OnToggleLanguageClick"
-                    ToolTipService.ToolTip="Language: English">
-                    <TextBlock
-                        x:Name="LanguageButtonText"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Text="EN" />
-                </Button>
-
-                <Button
-                    x:Name="ThemeButton"
-                    Width="44"
-                    Height="36"
-                    Padding="0"
-                    HorizontalContentAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    Click="OnToggleThemeClick"
-                    ToolTipService.ToolTip="Switch to Dark Mode">
-                    <FontIcon x:Name="ThemeIcon" FontSize="15" Glyph="&#xE708;" />
-                </Button>
-            </StackPanel>
-        </Grid>
-
-        <!-- Status Notification Banner -->
-        <InfoBar
-            x:Name="StatusInfoBar"
-            Grid.Row="1"
-            Closed="OnStatusInfoBarClosed"
-            IsClosable="True"
-            IsOpen="False" />
-
-        <!-- Action Bar: Native CommandBar + Primary Accent Apply Button -->
-        <Grid Grid.Row="2" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <CommandBar
-                Grid.Column="0"
-                HorizontalAlignment="Left"
-                Background="Transparent"
-                DefaultLabelPosition="Right">
-                <AppBarButton
-                    x:Name="DefaultButton"
-                    Click="OnDefaultClick"
-                    Label="Default">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE777;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
-
-                <AppBarButton
-                    x:Name="ChangeAllButton"
-                    Click="OnChangeAllClick"
-                    Label="Change All">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE8D2;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
-
-                <AppBarButton
-                    x:Name="AgentOsButton"
-                    Click="OnAgentOsClick"
-                    Label="AgentOS">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE734;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
-
-                <AppBarSeparator />
-
-                <AppBarButton
-                    x:Name="ChangeSelectedButton"
-                    Click="OnChangeSelectedClick"
-                    IsEnabled="False"
-                    Label="Change">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE70F;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
-            </CommandBar>
-
-            <Button
-                x:Name="ApplyButton"
-                Grid.Column="1"
-                MinWidth="104"
-                VerticalAlignment="Center"
-                Click="OnApplyClick"
-                Style="{StaticResource AccentButtonStyle}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="14" Glyph="&#xE73E;" />
-                    <TextBlock x:Name="ApplyButtonText" Text="Apply" />
-                </StackPanel>
-            </Button>
-        </Grid>
-
-        <!-- Font Elements Table Card -->
-        <Border
-            Grid.Row="3"
-            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="1"
-            CornerRadius="8">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Table Column Headers -->
-                <Grid
-                    Grid.Row="0"
-                    Padding="16,10,16,10"
-                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="1.2*" />
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock
-                        x:Name="ElementColumnHeader"
-                        Grid.Column="0"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="Element" />
-
-                    <TextBlock
-                        x:Name="FontColumnHeader"
-                        Grid.Column="1"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="Font" />
-                </Grid>
+            <!-- Header: Brand + Version Badge + Shortcuts & Settings Icon Buttons (No Header Language/Theme Buttons) -->
+            <Grid Grid.Row="0" ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
                 <Border
-                    Grid.Row="1"
-                    Height="1"
-                    Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    Grid.Column="0"
+                    Width="44"
+                    Height="44"
+                    VerticalAlignment="Center"
+                    CornerRadius="10">
+                    <Image
+                        x:Name="LogoImage"
+                        Width="44"
+                        Height="44"
+                        Stretch="Uniform" />
+                </Border>
 
-                <!-- Font Element Rows -->
-                <ListView
-                    x:Name="ElementsListView"
-                    Grid.Row="2"
-                    DoubleTapped="OnElementDoubleTapped"
-                    SelectionChanged="OnElementsSelectionChanged"
-                    SelectionMode="Single">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="16,10,16,10" />
-                            <Setter Property="MinHeight" Value="48" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            x:Name="TitleText"
+                            Style="{StaticResource TitleTextBlockStyle}"
+                            Text="Unifonts" />
+                        <Border
+                            Padding="8,2,8,2"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <TextBlock
+                                x:Name="VersionBadgeText"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Text="v5.4" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="SubtitleText"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Customize Windows 11 system fonts for title bars, menus, icons, and dialogs."
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
 
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="models:FontElementItem">
-                            <Grid ColumnSpacing="12">
+                <!-- Header Utility Button: Keyboard Shortcuts -->
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <Button
+                        x:Name="ShortcutsButton"
+                        AutomationProperties.Name="Open Keyboard Shortcuts"
+                        Click="OnOpenShortcutsClick"
+                        Style="{StaticResource HeaderIconButtonStyle}"
+                        ToolTipService.ToolTip="Keyboard Shortcuts (Ctrl+Shift+?)">
+                        <FontIcon FontSize="16" Glyph="&#xE765;" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Status Notification Banner -->
+            <InfoBar
+                x:Name="StatusInfoBar"
+                Grid.Row="1"
+                Closed="OnStatusInfoBarClosed"
+                IsClosable="True"
+                IsOpen="False" />
+
+            <!-- Fluent Action Toolbar Card -->
+            <Border
+                Grid.Row="2"
+                Padding="8,4,10,4"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource CardCornerRadius}">
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <CommandBar
+                        Grid.Column="0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        DefaultLabelPosition="Right"
+                        OverflowButtonVisibility="Auto">
+                        <AppBarButton
+                            x:Name="AgentOsButton"
+                            Click="OnAgentOsClick"
+                            Label="AgentOS">
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE734;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+
+                        <AppBarButton
+                            x:Name="DefaultButton"
+                            Click="OnDefaultClick"
+                            Label="Default">
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE777;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+
+                        <AppBarButton
+                            x:Name="ChangeAllButton"
+                            Click="OnChangeAllClick"
+                            Label="Change All">
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE8D2;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+
+                        <AppBarSeparator />
+
+                        <AppBarButton
+                            x:Name="ChangeSelectedButton"
+                            Click="OnChangeSelectedClick"
+                            IsEnabled="False"
+                            Label="Change">
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE70F;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+
+                        <AppBarButton
+                            x:Name="ReloadButton"
+                            Click="OnReloadClick"
+                            Label="Reload">
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE72C;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+                    </CommandBar>
+
+                    <!-- Sync Status Badge -->
+                    <Border
+                        x:Name="SyncStatusBadge"
+                        Grid.Column="1"
+                        Padding="10,5,10,5"
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse
+                                x:Name="SyncDot"
+                                Width="7"
+                                Height="7"
+                                VerticalAlignment="Center"
+                                Fill="{ThemeResource SystemFillColorSuccessBrush}" />
+                            <TextBlock
+                                x:Name="SyncStatusText"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="Matches Windows fonts" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Primary Accent Apply Button -->
+                    <Button
+                        x:Name="ApplyButton"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Apply system fonts"
+                        Click="OnApplyClick"
+                        Style="{StaticResource PrimaryApplyButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="14" Glyph="&#xE73E;" />
+                            <TextBlock
+                                x:Name="ApplyButtonText"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Text="Apply" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Master-Detail Content Workspace -->
+            <Grid
+                x:Name="ContentGrid"
+                Grid.Row="3"
+                ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="InspectorColumn" Width="346" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Left Panel: System Font Elements Card -->
+                <Border
+                    x:Name="ElementsCard"
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource CardCornerRadius}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Column Header Strip -->
+                        <Grid
+                            Grid.Row="0"
+                            Padding="16,10,16,10"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.25*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                x:Name="ElementColumnHeader"
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="System Element" />
+
+                            <TextBlock
+                                x:Name="FontColumnHeader"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="Assigned Font" />
+
+                            <Border
+                                Grid.Column="2"
+                                Padding="8,2,8,2"
+                                VerticalAlignment="Center"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                                <TextBlock
+                                    x:Name="ElementsCountBadgeText"
+                                    FontSize="11"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="6 elements" />
+                            </Border>
+                        </Grid>
+
+                        <Border
+                            Grid.Row="1"
+                            Height="1"
+                            Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                        <!-- Font Element Rows -->
+                        <ListView
+                            x:Name="ElementsListView"
+                            Grid.Row="2"
+                            Padding="4"
+                            DoubleTapped="OnElementDoubleTapped"
+                            KeyDown="OnElementsListKeyDown"
+                            SelectionChanged="OnElementsSelectionChanged"
+                            SelectionMode="Single">
+                            <ListView.ItemContainerTransitions>
+                                <TransitionCollection>
+                                    <EntranceThemeTransition IsStaggeringEnabled="True" />
+                                </TransitionCollection>
+                            </ListView.ItemContainerTransitions>
+
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="12,8,12,8" />
+                                    <Setter Property="Margin" Value="0,1,0,1" />
+                                    <Setter Property="MinHeight" Value="54" />
+                                    <Setter Property="CornerRadius" Value="8" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="models:FontElementItem">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.25*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Element Icon + Name + Description -->
+                                        <Grid Grid.Column="0" ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border
+                                                Grid.Column="0"
+                                                Width="36"
+                                                Height="36"
+                                                VerticalAlignment="Center"
+                                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                                <FontIcon
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="16"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="{x:Bind IconGlyph}" />
+                                            </Border>
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Spacing="2">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock
+                                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                        Text="{x:Bind DisplayName, Mode=OneWay}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <Ellipse
+                                                        Width="6"
+                                                        Height="6"
+                                                        VerticalAlignment="Center"
+                                                        Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                                                        Visibility="{x:Bind ModifiedBadgeVisibility, Mode=OneWay}" />
+                                                </StackPanel>
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Text="{x:Bind Description, Mode=OneWay}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Live Font Preview + Metadata -->
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Spacing="2">
+                                            <TextBlock
+                                                FontFamily="{x:Bind PreviewFontFamily, Mode=OneWay}"
+                                                FontSize="14"
+                                                FontStyle="{x:Bind PreviewFontStyle, Mode=OneWay}"
+                                                FontWeight="{x:Bind PreviewFontWeight, Mode=OneWay}"
+                                                Text="{x:Bind FontFamilyName, Mode=OneWay}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Text="{x:Bind FontMetaSummary, Mode=OneWay}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <!-- Quick Row Edit Button -->
+                                        <Button
+                                            Grid.Column="2"
+                                            Width="34"
+                                            Height="34"
+                                            Padding="0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{x:Bind EditTooltip, Mode=OneWay}"
+                                            Click="OnRowEditClick"
+                                            Style="{StaticResource SubtleActionButtonStyle}"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="{x:Bind EditTooltip, Mode=OneWay}">
+                                            <FontIcon FontSize="13" Glyph="&#xE70F;" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Grid>
+                </Border>
+
+                <!-- Right Panel: Live Bilingual Inspector & Glyph Verification Card -->
+                <Border
+                    x:Name="InspectorCard"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Padding="16,14,16,14"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource CardCornerRadius}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="12">
+                            <!-- Top Badge + Change Action -->
+                            <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock
+                                <Border
                                     Grid.Column="0"
+                                    Padding="8,3,8,3"
                                     VerticalAlignment="Center"
-                                    Text="{x:Bind DisplayName, Mode=OneWay}"
-                                    TextTrimming="CharacterEllipsis" />
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <TextBlock
+                                        x:Name="LivePreviewBadgeText"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Text="Live Preview" />
+                                </Border>
 
-                                <TextBlock
-                                    Grid.Column="1"
-                                    VerticalAlignment="Center"
-                                    FontFamily="{x:Bind PreviewFontFamily, Mode=OneWay}"
-                                    FontStyle="{x:Bind PreviewFontStyle, Mode=OneWay}"
-                                    FontWeight="{x:Bind PreviewFontWeight, Mode=OneWay}"
-                                    Text="{x:Bind FontSummary, Mode=OneWay}"
-                                    TextTrimming="CharacterEllipsis" />
+                                <Button
+                                    x:Name="PreviewChangeButton"
+                                    Grid.Column="2"
+                                    Click="OnChangeSelectedClick"
+                                    Style="{StaticResource SubtleActionButtonStyle}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon FontSize="12" Glyph="&#xE70F;" />
+                                        <TextBlock
+                                            x:Name="PreviewChangeButtonText"
+                                            FontSize="12"
+                                            Text="Change" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+
+                            <!-- Selected Element Heading -->
+                            <StackPanel Spacing="2">
+                                <TextBlock
+                                    x:Name="PreviewElementTitle"
+                                    FontSize="17"
+                                    FontWeight="SemiBold"
+                                    Text="Icons"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    x:Name="PreviewElementDesc"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="Desktop icons and File Explorer item labels"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <!-- Font Spec Chips -->
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.4*" />
+                                    <ColumnDefinition Width="0.7*" />
+                                    <ColumnDefinition Width="0.9*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border
+                                    Grid.Column="0"
+                                    Padding="10,7,10,7"
+                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Name="SpecFamilyLabel"
+                                            FontSize="11"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Text="Family" />
+                                        <TextBlock
+                                            x:Name="SpecFamilyValue"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="Segoe UI"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    Grid.Column="1"
+                                    Padding="10,7,10,7"
+                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Name="SpecSizeLabel"
+                                            FontSize="11"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Text="Size" />
+                                        <TextBlock
+                                            x:Name="SpecSizeValue"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="9 pt" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    Grid.Column="2"
+                                    Padding="10,7,10,7"
+                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Name="SpecStyleLabel"
+                                            FontSize="11"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                            Text="Style" />
+                                        <TextBlock
+                                            x:Name="SpecStyleValue"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Text="Regular"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- English Sample Sub-Card -->
+                            <Border
+                                Padding="12,10,12,10"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <StackPanel Spacing="5">
+                                    <TextBlock
+                                        x:Name="PreviewEnLabel"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="English Sample" />
+                                    <TextBlock
+                                        x:Name="LivePreviewEnText"
+                                        Text="The quick brown fox jumps over the lazy dog 0123456789"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Khmer Unicode Sample Sub-Card -->
+                            <Border
+                                Padding="12,10,12,10"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                                <StackPanel Spacing="5">
+                                    <TextBlock
+                                        x:Name="PreviewKmLabel"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="Khmer Unicode Sample" />
+                                    <TextBlock
+                                        x:Name="LivePreviewKmText"
+                                        LineStackingStrategy="BlockLineHeight"
+                                        Text="ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា — ក្ដីស្រឡាញ់ ឆ្នាំ២០២៦ ០១២៣៤៥៦៧៨៩"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Native InfoBar Khmer Glyph Coverage -->
+                            <InfoBar
+                                x:Name="InspectorGlyphInfoBar"
+                                IsClosable="False"
+                                IsOpen="True"
+                                Severity="Success" />
+
+                            <TextBlock
+                                x:Name="InspectorTipText"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Text="Double-click any element or press Enter to pick a font. Press Ctrl+S to apply."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Bottom Rounded Shortcut Hints Bar (CornerRadius=10, Margin=6,2,6,6, Ctrl+Shift+H) -->
+        <Border
+            x:Name="ShortcutHintsBar"
+            Grid.Row="1"
+            Margin="6,2,6,6"
+            Padding="12,5,6,5"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource HintBarCornerRadius}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Enter" />
+                        <TextBlock
+                            x:Name="HintPickText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Pick" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Ctrl+S" />
+                        <TextBlock
+                            x:Name="HintApplyText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Apply" />
+                    </StackPanel>
+
+                    <StackPanel
+                        x:Name="SecondaryHintAll"
+                        Orientation="Horizontal"
+                        Spacing="5">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Ctrl+Shift+A" />
+                        <TextBlock
+                            x:Name="HintAllText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="All" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Background="Transparent"
+                        Orientation="Horizontal"
+                        Spacing="5"
+                        Tapped="OnHintsSettingsTapped">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Ctrl+," />
+                        <TextBlock
+                            x:Name="HintSettingsText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Settings" />
+                    </StackPanel>
+
+                    <StackPanel
+                        x:Name="SecondaryHintShortcuts"
+                        Background="Transparent"
+                        Orientation="Horizontal"
+                        Spacing="5"
+                        Tapped="OnHintsShortcutsTapped">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Ctrl+Shift+?" />
+                        <TextBlock
+                            x:Name="HintShortcutsText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Shortcuts" />
+                    </StackPanel>
+
+                    <StackPanel
+                        x:Name="SecondaryHintHide"
+                        Orientation="Horizontal"
+                        Spacing="5">
+                        <TextBlock
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Text="Ctrl+Shift+H" />
+                        <TextBlock
+                            x:Name="HintHideText"
+                            FontSize="11"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="Hide Bar" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="HintsCopyrightText"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Text="v5.4 · Copyright © by agentech" />
+
+                <Button
+                    x:Name="HideHintsBarButton"
+                    Grid.Column="2"
+                    Width="26"
+                    Height="26"
+                    AutomationProperties.Name="Hide shortcut hints bar"
+                    Click="OnHideHintsBarClick"
+                    Style="{StaticResource ModalCloseButtonStyle}"
+                    ToolTipService.ToolTip="Hide Shortcut Hints Bar (Ctrl+Shift+H)">
+                    <FontIcon FontSize="10" Glyph="&#xE8BB;" />
+                </Button>
             </Grid>
         </Border>
-
-        <!-- Footer -->
-        <Grid Grid.Row="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Spacing="2">
-                <TextBlock
-                    x:Name="HintText"
-                    FontSize="12"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Text="Double-click any element or click Change to choose a font." />
-                <TextBlock
-                    x:Name="FooterLeftText"
-                    FontSize="12"
-                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                    Text="Developed by agentos" />
-            </StackPanel>
-
-            <TextBlock
-                x:Name="FooterRightText"
-                Grid.Column="1"
-                VerticalAlignment="Bottom"
-                FontSize="12"
-                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                Text="v5.3 · Copyright @ by agentech" />
-        </Grid>
     </Grid>
 </Page>

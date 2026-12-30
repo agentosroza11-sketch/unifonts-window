@@ -33,6 +33,17 @@ public static class Win32FontMetricsService
     private const int LOGPIXELSY = 90;
     private const byte DEFAULT_CHARSET = 1;
     private const byte CLEARTYPE_QUALITY = 5;
+    private const uint GGI_MARK_NONEXISTING_GLYPHS = 0x0001;
+
+    public sealed record KhmerGlyphCoverageResult(
+        string FontFamily,
+        bool HasKa,
+        bool HasCoeng,
+        bool HasAe,
+        bool HasZero)
+    {
+        public bool IsComplete => HasKa && HasCoeng && HasAe && HasZero;
+    }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct LOGFONTW
@@ -111,6 +122,81 @@ public static class Win32FontMetricsService
         EnumFontFamExProc lpProc,
         IntPtr lParam,
         uint dwFlags);
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateFontIndirectW(ref LOGFONTW lplf);
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr SelectObject(IntPtr hdc, IntPtr hgdiobj);
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr hObject);
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint GetGlyphIndicesW(
+        IntPtr hdc,
+        string lpstr,
+        int c,
+        [Out] ushort[] pgi,
+        uint fl);
+
+    public static KhmerGlyphCoverageResult CheckKhmerGlyphCoverage(string fontFamily)
+    {
+        string face = string.IsNullOrWhiteSpace(fontFamily) ? "Segoe UI" : fontFamily.Trim();
+        IntPtr hdc = GetDC(IntPtr.Zero);
+        if (hdc == IntPtr.Zero)
+        {
+            return new KhmerGlyphCoverageResult(face, false, false, false, false);
+        }
+
+        IntPtr hFont = IntPtr.Zero;
+        IntPtr oldObj = IntPtr.Zero;
+        try
+        {
+            var lf = new LOGFONTW
+            {
+                lfHeight = -24,
+                lfWeight = 400,
+                lfCharSet = DEFAULT_CHARSET,
+                lfQuality = CLEARTYPE_QUALITY,
+                lfFaceName = face.Length > 31 ? face[..31] : face
+            };
+
+            hFont = CreateFontIndirectW(ref lf);
+            if (hFont == IntPtr.Zero)
+            {
+                return new KhmerGlyphCoverageResult(face, false, false, false, false);
+            }
+
+            oldObj = SelectObject(hdc, hFont);
+            const string probes = "\u1780\u17D2\u17C2\u17E0"; // ក ្ ែ ០
+            ushort[] indices = new ushort[probes.Length];
+            uint result = GetGlyphIndicesW(hdc, probes, probes.Length, indices, GGI_MARK_NONEXISTING_GLYPHS);
+            if (result == 0xFFFFFFFF)
+            {
+                return new KhmerGlyphCoverageResult(face, false, false, false, false);
+            }
+
+            return new KhmerGlyphCoverageResult(
+                face,
+                HasKa: indices[0] != 0xFFFF,
+                HasCoeng: indices[1] != 0xFFFF,
+                HasAe: indices[2] != 0xFFFF,
+                HasZero: indices[3] != 0xFFFF);
+        }
+        finally
+        {
+            if (oldObj != IntPtr.Zero)
+            {
+                SelectObject(hdc, oldObj);
+            }
+            if (hFont != IntPtr.Zero)
+            {
+                DeleteObject(hFont);
+            }
+            ReleaseDC(IntPtr.Zero, hdc);
+        }
+    }
 
     public static int GetScreenDpi()
     {

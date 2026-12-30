@@ -1,11 +1,9 @@
-using Window11FontChanger.Services;
-
 namespace Window11FontChanger.Services;
 
 public enum AppLanguage
 {
-    English,
-    Khmer
+    Khmer,
+    English
 }
 
 public sealed class LocalizationService
@@ -14,119 +12,312 @@ public sealed class LocalizationService
     {
         ["app_title"] = "Unifonts",
         ["window_title"] = "Unifonts",
-        ["subtitle"] = "Customize Windows 11 system fonts for title bars, menus, icons, and more.",
+        ["subtitle"] = "Customize Windows 11 system fonts for title bars, menus, icons, and dialogs.",
+        ["version"] = "5.4",
+        ["version_full"] = "5.4.0",
+
+        // Toolbar & Actions
         ["btn_default"] = "Default",
         ["btn_change_all"] = "Change All",
         ["btn_agentos"] = "AgentOS",
         ["btn_apply"] = "Apply",
         ["btn_change"] = "Change",
-        ["col_element"] = "Element",
-        ["col_font"] = "Font",
-        ["footer_creator"] = "Developed by agentos",
-        ["version"] = "5.3",
-        ["footer_copyright"] = "Copyright @ by agentech",
-        ["lang_tooltip"] = "Language: {0}",
-        ["theme_tooltip_dark"] = "Switch to Light Mode",
-        ["theme_tooltip_light"] = "Switch to Dark Mode",
+        ["btn_reload"] = "Reload",
+        ["btn_settings"] = "Settings",
+        ["btn_shortcuts"] = "Keyboard Shortcuts",
+        ["btn_close"] = "Close",
+        ["btn_hide_hints"] = "Hide Shortcut Hints Bar",
+
+        // Tooltips & Accessibility
+        ["tooltip_settings"] = "Settings (Ctrl+,)",
+        ["tooltip_shortcuts"] = "Keyboard Shortcuts (Ctrl+Shift+?)",
+        ["tooltip_row_edit"] = "Change font for {0}",
+        ["a11y_apply"] = "Apply system fonts",
+        ["a11y_settings"] = "Open Settings",
+        ["a11y_shortcuts"] = "Open Keyboard Shortcuts",
+        ["a11y_close_modal"] = "Close dialog",
+        ["a11y_hide_hints"] = "Hide shortcut hints bar",
+
+        // Main List & Preview Inspector
+        ["col_element"] = "System Element",
+        ["col_font"] = "Assigned Font",
+        ["elements_count"] = "{0} elements",
+        ["unsaved_changes"] = "{0} pending change(s)",
+        ["all_synced"] = "Matches Windows fonts",
+        ["live_preview_label"] = "Live Preview",
+        ["preview_en_label"] = "English Sample",
+        ["preview_km_label"] = "Khmer Unicode Sample",
+        ["preview_sample_en"] = "The quick brown fox jumps over the lazy dog 0123456789",
+        ["preview_sample_km"] = "ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា — ក្ដីស្រឡាញ់ ឆ្នាំ២០២៦ ០១២៣៤៥៦៧៨៩",
+        ["spec_family"] = "Family",
+        ["spec_size"] = "Size",
+        ["spec_style"] = "Style",
+        ["glyph_ok_title"] = "Khmer Unicode Ready",
+        ["glyph_ok_msg"] = "{0} supports core Khmer glyphs (ក, Coeng ្, ែ, ០).",
+        ["glyph_warn_title"] = "Limited Khmer Glyphs",
+        ["glyph_warn_msg"] = "{0} is missing direct Khmer glyphs and will rely on Windows font fallback.",
+        ["inspector_tip"] = "Double-click any element or press Enter to pick a font. Press Ctrl+S to apply.",
+
+        // Hints Bar
+        ["hint_pick"] = "Pick",
+        ["hint_apply"] = "Apply",
+        ["hint_all"] = "All",
+        ["hint_settings"] = "Settings",
+        ["hint_shortcuts"] = "Shortcuts",
+        ["hint_hide"] = "Hide Bar",
+
+        // Notifications
         ["info_title"] = "Info",
         ["info_select"] = "Please select an element from the list.",
         ["select_font_for"] = "Select font for {0}",
         ["select_font_all"] = "Select font for all elements",
-        ["success"] = "Success",
-        ["success_msg"] = "Fonts applied successfully. You may need to restart applications or sign out and back in to see all changes.",
-        ["error"] = "Error",
-        ["error_msg"] = "Failed to apply fonts.",
-        ["english"] = "English",
-        ["khmer"] = "ភាសាខ្មែរ",
+        ["success"] = "Fonts Applied",
+        ["success_msg"] = "System fonts updated successfully. Restart open apps or sign out and back in to see all changes.",
+        ["error"] = "Apply Failed",
+        ["error_msg"] = "Unable to apply system fonts. Please check your permissions and try again.",
+        ["reloaded_title"] = "Reloaded",
+        ["reloaded_msg"] = "Loaded active Windows system fonts.",
+
+        // Font Picker Dialog
         ["search_fonts"] = "Search installed fonts...",
+        ["filter_all"] = "All Fonts",
+        ["filter_khmer"] = "Khmer & AgentOS",
+        ["fonts_count"] = "{0} fonts",
         ["font_family"] = "Font family",
         ["font_size"] = "Size (pt)",
         ["font_weight"] = "Weight",
         ["font_italic"] = "Italic",
         ["preview"] = "Preview",
-        ["preview_sample_en"] = "The quick brown fox jumps over the lazy dog 0123456789",
-        ["preview_sample_km"] = "ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា ០១២៣៤៥៦៧៨៩",
         ["dialog_ok"] = "Select",
         ["dialog_cancel"] = "Cancel",
+        ["dialog_apply"] = "Apply",
         ["weight_light"] = "Light",
         ["weight_regular"] = "Regular",
         ["weight_semibold"] = "SemiBold",
         ["weight_bold"] = "Bold",
-        ["hint_double_click"] = "Double-click any element or click Change to choose a font.",
-        [Win32FontMetricsService.ElementIcon] = "Font Icon",
-        [Win32FontMetricsService.ElementMessageBoxes] = "Font Message boxes",
-        [Win32FontMetricsService.ElementTooltips] = "Font Tooltips",
-        [Win32FontMetricsService.ElementMenus] = "Font Menus",
-        [Win32FontMetricsService.ElementTitleBars] = "Font Title Bars",
-        [Win32FontMetricsService.ElementPaletteTitles] = "Font Palette Titles",
+
+        // Settings Dialog
+        ["settings_title"] = "Settings",
+        ["settings_nav_appearance"] = "Appearance",
+        ["settings_nav_fonts"] = "Fonts & Khmer",
+        ["settings_nav_about"] = "About",
+        ["settings_lang_footer"] = "Lang: English",
+        ["settings_lang_header"] = "Display Language",
+        ["settings_lang_desc"] = "Switch interface language between Khmer and English.",
+        ["settings_theme_header"] = "App Theme",
+        ["settings_theme_desc"] = "Automatically sync with Windows or choose Light / Dark mode.",
+        ["theme_system"] = "System Default",
+        ["theme_dark"] = "Dark",
+        ["theme_light"] = "Light",
+        ["settings_hints_header"] = "Shortcut Hints Bar",
+        ["settings_hints_desc"] = "Show the rounded keyboard shortcut bar at the bottom (Ctrl+Shift+H).",
+        ["settings_khmer_lh_header"] = "Khmer Preview Line Height",
+        ["settings_khmer_lh_desc"] = "Recommended 1.45× so stacked Khmer Coeng subscripts never clip.",
+        ["settings_glyph_check_header"] = "Khmer Glyph Verification",
+        ["settings_glyph_check_desc"] = "Checks core Khmer Unicode points (ក U+1780, Coeng ្ U+17D2, ែ U+17C2, ០ U+17E0).",
+        ["settings_sample_header"] = "Live Khmer Preview",
+        ["about_tagline"] = "Windows 11 System Font Manager & Khmer Unicode Pack",
+        ["about_arch"] = "Built with .NET 10, WinUI 3 (Windows App SDK), Mica backdrop, and native Win32 font metrics for x64 & ARM64.",
+        ["about_settings_path"] = "Settings stored in %LOCALAPPDATA%\\Unifonts\\settings.json",
+        ["footer_copyright"] = "Copyright © by agentech",
+        ["footer_creator"] = "Developed by agentos",
+        ["english"] = "English",
+        ["khmer"] = "ភាសាខ្មែរ (Khmer)",
+
+        // Shortcuts Dialog
+        ["shortcuts_title"] = "Keyboard Shortcuts",
+        ["shortcuts_group_fonts"] = "System Fonts",
+        ["shortcuts_group_app"] = "App & Navigation",
+        ["sc_pick"] = "Pick font for selected element",
+        ["sc_apply"] = "Apply changes to Windows",
+        ["sc_reload"] = "Reload active Windows fonts",
+        ["sc_change_all"] = "Change font for all elements",
+        ["sc_default"] = "Reset all to Windows Default (Segoe UI)",
+        ["sc_agentos"] = "Apply AgentOS (AgentosUI) preset",
+        ["sc_hints"] = "Toggle rounded Shortcut Hints Bar",
+        ["sc_settings"] = "Open Settings modal",
+        ["sc_cheatsheet"] = "Open Keyboard Shortcuts modal",
+
+        // System Element Names & Descriptions
+        [Win32FontMetricsService.ElementIcon] = "Icons",
+        [Win32FontMetricsService.ElementMessageBoxes] = "Message Boxes",
+        [Win32FontMetricsService.ElementTooltips] = "Tooltips & Status",
+        [Win32FontMetricsService.ElementMenus] = "Menus",
+        [Win32FontMetricsService.ElementTitleBars] = "Title Bars",
+        [Win32FontMetricsService.ElementPaletteTitles] = "Palette Titles",
+        [$"desc_{Win32FontMetricsService.ElementIcon}"] = "Desktop icons and File Explorer item labels",
+        [$"desc_{Win32FontMetricsService.ElementMessageBoxes}"] = "System dialogs, alerts, and confirmation prompts",
+        [$"desc_{Win32FontMetricsService.ElementTooltips}"] = "Hover tooltips and classic status bars",
+        [$"desc_{Win32FontMetricsService.ElementMenus}"] = "Context menus and application menu bars",
+        [$"desc_{Win32FontMetricsService.ElementTitleBars}"] = "Window caption headers and active title bars",
+        [$"desc_{Win32FontMetricsService.ElementPaletteTitles}"] = "Floating tool windows and palette captions",
     };
 
     private static readonly Dictionary<string, string> Km = new(StringComparer.Ordinal)
     {
         ["app_title"] = "Unifonts",
         ["window_title"] = "Unifonts",
-        ["subtitle"] = "ប្ដូរពុម្ពអក្សរប្រព័ន្ធ Windows 11 សម្រាប់របារចំណងជើង ម៉ឺនុយ រូបតំណាង និងច្រើនទៀត។",
+        ["subtitle"] = "ប្ដូរពុម្ពអក្សរប្រព័ន្ធ Windows 11 សម្រាប់របារចំណងជើង ម៉ឺនុយ រូបតំណាង និងប្រអប់សារ។",
+        ["version"] = "5.4",
+        ["version_full"] = "5.4.0",
+
+        // Toolbar & Actions
         ["btn_default"] = "លំនាំដើម",
-        ["btn_change_all"] = "ផ្លាស់ប្តូរទាំងអស់",
+        ["btn_change_all"] = "ប្ដូរទាំងអស់",
         ["btn_agentos"] = "AgentOS",
         ["btn_apply"] = "អនុវត្ត",
         ["btn_change"] = "ផ្លាស់ប្តូរ",
-        ["col_element"] = "ធាតុ",
-        ["col_font"] = "ពុម្ពអក្សរ",
-        ["footer_creator"] = "អភិវឌ្ឍដោយ agentos",
-        ["version"] = "5.3",
-        ["footer_copyright"] = "Copyright @ by agentech",
-        ["lang_tooltip"] = "ភាសា: {0}",
-        ["theme_tooltip_dark"] = "ប្ដូរទៅរបៀបភ្លឺ",
-        ["theme_tooltip_light"] = "ប្ដូរទៅរបៀបងងឹត",
+        ["btn_reload"] = "ផ្ទុកឡើងវិញ",
+        ["btn_settings"] = "ការកំណត់",
+        ["btn_shortcuts"] = "ផ្លូវកាត់ក្ដារចុច",
+        ["btn_close"] = "បិទ",
+        ["btn_hide_hints"] = "លាក់របារផ្លូវកាត់",
+
+        // Tooltips & Accessibility
+        ["tooltip_settings"] = "ការកំណត់ (Ctrl+,)",
+        ["tooltip_shortcuts"] = "ផ្លូវកាត់ក្ដារចុច (Ctrl+Shift+?)",
+        ["tooltip_row_edit"] = "ផ្លាស់ប្តូរពុម្ពអក្សរសម្រាប់ {0}",
+        ["a11y_apply"] = "អនុវត្តពុម្ពអក្សរប្រព័ន្ធ",
+        ["a11y_settings"] = "បើកការកំណត់",
+        ["a11y_shortcuts"] = "បើកផ្លូវកាត់ក្ដារចុច",
+        ["a11y_close_modal"] = "បិទប្រអប់",
+        ["a11y_hide_hints"] = "លាក់របារផ្លូវកាត់ក្ដារចុច",
+
+        // Main List & Preview Inspector
+        ["col_element"] = "ធាតុប្រព័ន្ធ",
+        ["col_font"] = "ពុម្ពអក្សរដែលបានកំណត់",
+        ["elements_count"] = "{0} ធាតុ",
+        ["unsaved_changes"] = "មិនទាន់អនុវត្ត {0}",
+        ["all_synced"] = "ត្រូវគ្នានឹង Windows",
+        ["live_preview_label"] = "មើលជាមុនផ្ទាល់",
+        ["preview_en_label"] = "គំរូភាសាអង់គ្លេស",
+        ["preview_km_label"] = "គំរូអក្សរខ្មែរ Unicode",
+        ["preview_sample_en"] = "The quick brown fox jumps over the lazy dog 0123456789",
+        ["preview_sample_km"] = "ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា — ក្ដីស្រឡាញ់ ឆ្នាំ២០២៦ ០១២៣៤៥៦៧៨៩",
+        ["spec_family"] = "គ្រួសារ",
+        ["spec_size"] = "ទំហំ",
+        ["spec_style"] = "រចនាប័ទ្ម",
+        ["glyph_ok_title"] = "គាំទ្រអក្សរខ្មែរ Unicode ពេញលេញ",
+        ["glyph_ok_msg"] = "{0} មានតួអក្សរខ្មែរសំខាន់ៗគ្រប់គ្រាន់ (ក, ជើង ្, ែ, ០)។",
+        ["glyph_warn_title"] = "មិនមានតួអក្សរខ្មែរផ្ទាល់ទេ",
+        ["glyph_warn_msg"] = "{0} មិនមានតួអក្សរខ្មែរផ្ទាល់ឡើយ ហើយនឹងប្រើពុម្ពអក្សរជំនួសរបស់ Windows។",
+        ["inspector_tip"] = "ចុចពីរដងលើធាតុ ឬចុច Enter ដើម្បីជ្រើសរើសពុម្ពអក្សរ។ ចុច Ctrl+S ដើម្បីអនុវត្ត។",
+
+        // Hints Bar
+        ["hint_pick"] = "ជ្រើស",
+        ["hint_apply"] = "អនុវត្ត",
+        ["hint_all"] = "ទាំងអស់",
+        ["hint_settings"] = "ការកំណត់",
+        ["hint_shortcuts"] = "ផ្លូវកាត់",
+        ["hint_hide"] = "លាក់របារ",
+
+        // Notifications
         ["info_title"] = "ព័ត៌មាន",
         ["info_select"] = "សូមជ្រើសរើសធាតុពីបញ្ជី។",
         ["select_font_for"] = "ជ្រើសរើសពុម្ពអក្សរសម្រាប់ {0}",
         ["select_font_all"] = "ជ្រើសរើសពុម្ពអក្សរសម្រាប់ធាតុទាំងអស់",
-        ["success"] = "ជោគជ័យ",
-        ["success_msg"] = "ពុម្ពអក្សរត្រូវបានអនុវត្តដោយជោគជ័យ។ អ្នកប្រហែលជាត្រូវចាប់ផ្ដើមកម្មវិធីឡើងវិញ ឬចាកចេញហើយចូលម្ដងទៀតដើម្បីមើលការផ្លាស់ប្តូរ។",
-        ["error"] = "កំហុស",
-        ["error_msg"] = "បរាជ័យក្នុងការអនុវត្តពុម្ពអក្សរ។",
-        ["english"] = "English",
-        ["khmer"] = "ភាសាខ្មែរ",
+        ["success"] = "បានអនុវត្តពុម្ពអក្សរ",
+        ["success_msg"] = "ពុម្ពអក្សរត្រូវបានអនុវត្តដោយជោគជ័យ។ សូមចាប់ផ្ដើមកម្មវិធីឡើងវិញ ឬចាកចេញហើយចូលម្ដងទៀតដើម្បីមើលការផ្លាស់ប្តូរ។",
+        ["error"] = "បរាជ័យក្នុងការអនុវត្ត",
+        ["error_msg"] = "មិនអាចអនុវត្តពុម្ពអក្សរប្រព័ន្ធបានទេ។ សូមពិនិត្យសិទ្ធិប្រើប្រាស់ហើយព្យាយាមម្តងទៀត។",
+        ["reloaded_title"] = "បានផ្ទុកឡើងវិញ",
+        ["reloaded_msg"] = "បានផ្ទុកពុម្ពអក្សរប្រព័ន្ធ Windows បច្ចុប្បន្នឡើងវិញ។",
+
+        // Font Picker Dialog
         ["search_fonts"] = "ស្វែងរកពុម្ពអក្សរ...",
+        ["filter_all"] = "ពុម្ពអក្សរទាំងអស់",
+        ["filter_khmer"] = "ខ្មែរ & AgentOS",
+        ["fonts_count"] = "{0} ពុម្ពអក្សរ",
         ["font_family"] = "គ្រួសារពុម្ពអក្សរ",
         ["font_size"] = "ទំហំ (pt)",
         ["font_weight"] = "កម្រាស់",
         ["font_italic"] = "ទ្រេត",
         ["preview"] = "មើលជាមុន",
-        ["preview_sample_en"] = "The quick brown fox jumps over the lazy dog 0123456789",
-        ["preview_sample_km"] = "ពុម្ពអក្សរខ្មែរ សួស្តីកម្ពុជា ០១២៣៤៥៦៧៨៩",
         ["dialog_ok"] = "ជ្រើសរើស",
         ["dialog_cancel"] = "បោះបង់",
+        ["dialog_apply"] = "អនុវត្ត",
         ["weight_light"] = "ស្តើង (Light)",
         ["weight_regular"] = "ធម្មតា (Regular)",
-        ["weight_semibold"] = "កម្រាស់មធ្យម (SemiBold)",
+        ["weight_semibold"] = "មធ្យម (SemiBold)",
         ["weight_bold"] = "ដិត (Bold)",
-        ["hint_double_click"] = "ចុចពីរដងលើធាតុណាមួយ ឬចុច ផ្លាស់ប្តូរ ដើម្បីជ្រើសរើសពុម្ពអក្សរ។",
-        [Win32FontMetricsService.ElementIcon] = "ពុម្ពអក្សររូបតំណាង (Icon)",
-        [Win32FontMetricsService.ElementMessageBoxes] = "ពុម្ពអក្សរប្រអប់សារ (Message boxes)",
-        [Win32FontMetricsService.ElementTooltips] = "ពុម្ពអក្សរជំនួយ (Tooltips)",
-        [Win32FontMetricsService.ElementMenus] = "ពុម្ពអក្សរម៉ឺនុយ (Menus)",
-        [Win32FontMetricsService.ElementTitleBars] = "ពុម្ពអក្សររបារចំណងជើង (Title Bars)",
-        [Win32FontMetricsService.ElementPaletteTitles] = "ពុម្ពអក្សរចំណងជើងបន្ទះ (Palette Titles)",
+
+        // Settings Dialog
+        ["settings_title"] = "ការកំណត់",
+        ["settings_nav_appearance"] = "រូបរាង",
+        ["settings_nav_fonts"] = "ពុម្ពអក្សរ & ខ្មែរ",
+        ["settings_nav_about"] = "អំពីកម្មវិធី",
+        ["settings_lang_footer"] = "ភាសា៖ ខ្មែរ",
+        ["settings_lang_header"] = "ភាសាបង្ហាញ",
+        ["settings_lang_desc"] = "ប្ដូរភាសាកម្មវិធីរវាងភាសាខ្មែរ និងភាសាអង់គ្លេស។",
+        ["settings_theme_header"] = "រូបរាងកម្មវិធី (Theme)",
+        ["settings_theme_desc"] = "ធ្វើសមកាលកម្មតាមប្រព័ន្ធ Windows ឬជ្រើសរបៀបភ្លឺ / ងងឹត។",
+        ["theme_system"] = "លំនាំដើមប្រព័ន្ធ (System)",
+        ["theme_dark"] = "ងងឹត (Dark)",
+        ["theme_light"] = "ភ្លឺ (Light)",
+        ["settings_hints_header"] = "របារផ្លូវកាត់ក្ដារចុច",
+        ["settings_hints_desc"] = "បង្ហាញរបារផ្លូវកាត់ក្ដារចុចនៅផ្នែកខាងក្រោម (Ctrl+Shift+H)។",
+        ["settings_khmer_lh_header"] = "កម្ពស់បន្ទាត់មើលអក្សរខ្មែរ",
+        ["settings_khmer_lh_desc"] = "ណែនាំ 1.45× ដើម្បីកុំឱ្យដាច់ជើងព្យញ្ជនៈ និងស្រៈខ្មែរ។",
+        ["settings_glyph_check_header"] = "ផ្ទៀងផ្ទាត់តួអក្សរខ្មែរ Unicode",
+        ["settings_glyph_check_desc"] = "ពិនិត្យតួអក្សរស្នូលខ្មែរ (ក U+1780, ជើង ្ U+17D2, ែ U+17C2, ០ U+17E0)។",
+        ["settings_sample_header"] = "មើលគំរូអក្សរខ្មែរផ្ទាល់",
+        ["about_tagline"] = "កម្មវិធីគ្រប់គ្រងពុម្ពអក្សរប្រព័ន្ធ Windows 11 និងកញ្ចប់អក្សរខ្មែរ Unicode",
+        ["about_arch"] = "បង្កើតដោយ .NET 10, WinUI 3 (Windows App SDK), Mica backdrop និង Win32 font metrics សម្រាប់ x64 & ARM64។",
+        ["about_settings_path"] = "ការកំណត់ត្រូវបានរក្សាទុកក្នុង %LOCALAPPDATA%\\Unifonts\\settings.json",
+        ["footer_copyright"] = "រក្សាសិទ្ធិ © ដោយ agentech",
+        ["footer_creator"] = "អភិវឌ្ឍដោយ agentos",
+        ["english"] = "English",
+        ["khmer"] = "ភាសាខ្មែរ (Khmer)",
+
+        // Shortcuts Dialog
+        ["shortcuts_title"] = "ផ្លូវកាត់ក្ដារចុច",
+        ["shortcuts_group_fonts"] = "ពុម្ពអក្សរប្រព័ន្ធ",
+        ["shortcuts_group_app"] = "កម្មវិធី និងការកំណត់",
+        ["sc_pick"] = "ជ្រើសរើសពុម្ពអក្សរសម្រាប់ធាតុដែលបានជ្រើស",
+        ["sc_apply"] = "អនុវត្តការផ្លាស់ប្តូរទៅ Windows",
+        ["sc_reload"] = "ផ្ទុកពុម្ពអក្សរ Windows បច្ចុប្បន្នឡើងវិញ",
+        ["sc_change_all"] = "ផ្លាស់ប្តូរពុម្ពអក្សរសម្រាប់ធាតុទាំងអស់",
+        ["sc_default"] = "ស្ដារលំនាំដើម Windows (Segoe UI)",
+        ["sc_agentos"] = "អនុវត្តពុម្ពអក្សរ AgentOS (AgentosUI)",
+        ["sc_hints"] = "បង្ហាញ ឬលាក់របារផ្លូវកាត់ខាងក្រោម",
+        ["sc_settings"] = "បើកផ្ទាំងការកំណត់",
+        ["sc_cheatsheet"] = "បើកបញ្ជីផ្លូវកាត់ក្ដារចុច",
+
+        // System Element Names & Descriptions
+        [Win32FontMetricsService.ElementIcon] = "រូបតំណាង (Icons)",
+        [Win32FontMetricsService.ElementMessageBoxes] = "ប្រអប់សារ (Message Boxes)",
+        [Win32FontMetricsService.ElementTooltips] = "ព័ត៌មានជំនួយ (Tooltips)",
+        [Win32FontMetricsService.ElementMenus] = "ម៉ឺនុយ (Menus)",
+        [Win32FontMetricsService.ElementTitleBars] = "របារចំណងជើង (Title Bars)",
+        [Win32FontMetricsService.ElementPaletteTitles] = "ចំណងជើងបន្ទះ (Palette Titles)",
+        [$"desc_{Win32FontMetricsService.ElementIcon}"] = "ស្លាករូបតំណាងលើផ្ទៃតុ និង File Explorer",
+        [$"desc_{Win32FontMetricsService.ElementMessageBoxes}"] = "ប្រអប់សារប្រព័ន្ធ និងការជូនដំណឹងបញ្ជាក់",
+        [$"desc_{Win32FontMetricsService.ElementTooltips}"] = "សារជំនួយពេលដាក់កណ្តុរ និងរបារស្ថានភាព",
+        [$"desc_{Win32FontMetricsService.ElementMenus}"] = "ម៉ឺនុយចុចស្តាំ និងរបារម៉ឺនុយកម្មវិធី",
+        [$"desc_{Win32FontMetricsService.ElementTitleBars}"] = "ចំណងជើងផ្នែកខាងលើនៃបង្អួចកម្មវិធី",
+        [$"desc_{Win32FontMetricsService.ElementPaletteTitles}"] = "ចំណងជើងនៃបង្អួចឧបករណ៍តូចៗ",
     };
 
-    public AppLanguage CurrentLanguage { get; set; } = AppLanguage.English;
+    public AppLanguage CurrentLanguage { get; set; } = AppLanguage.Khmer;
 
-    public string Get(string key)
+    public string Get(string key) => Get(key, CurrentLanguage);
+
+    public static string Get(string key, AppLanguage language)
     {
-        var table = CurrentLanguage == AppLanguage.Khmer ? Km : En;
+        var table = language == AppLanguage.Khmer ? Km : En;
         return table.TryGetValue(key, out string? value) ? value : key;
     }
 
     public string Format(string key, params object[] args) =>
         string.Format(Get(key), args);
 
+    public static string Format(string key, AppLanguage language, params object[] args) =>
+        string.Format(Get(key, language), args);
+
     public void Toggle()
     {
-        CurrentLanguage = CurrentLanguage == AppLanguage.English
-            ? AppLanguage.Khmer
-            : AppLanguage.English;
+        CurrentLanguage = CurrentLanguage == AppLanguage.Khmer
+            ? AppLanguage.English
+            : AppLanguage.Khmer;
     }
 }

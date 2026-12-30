@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Application
     x:Class="Window11FontChanger.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,9 +8,84 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+
+            <!-- Rounded Modern Modal & Surface Corner Radii (AgentOS / UniShell Standard) -->
+            <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
+            <CornerRadius x:Key="ModalCornerRadius">16</CornerRadius>
+            <CornerRadius x:Key="PillCornerRadius">16</CornerRadius>
+            <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
+            <CornerRadius x:Key="HintBarCornerRadius">10</CornerRadius>
+            <CornerRadius x:Key="BadgeCornerRadius">6</CornerRadius>
+
+            <!-- Primary Accent Apply Button -->
+            <Style
+                x:Key="PrimaryApplyButtonStyle"
+                BasedOn="{StaticResource AccentButtonStyle}"
+                TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="MinWidth" Value="112" />
+                <Setter Property="Padding" Value="16,0,16,0" />
+            </Style>
+
+            <!-- Subtle Rounded Icon Button for Header Utilities (Shortcuts, Settings) -->
+            <Style
+                x:Key="HeaderIconButtonStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
+            <!-- Transparent Rounded Close Button (x) for Modal Headers & Hints Bar -->
+            <Style
+                x:Key="ModalCloseButtonStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
+            <!-- Subtle Inline Action Button inside Cards/Rows -->
+            <Style
+                x:Key="SubtleActionButtonStyle"
+                BasedOn="{StaticResource SubtleButtonStyle}"
+                TargetType="Button">
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="10,6,10,6" />
+            </Style>
+
+            <!-- Quick Filter Pill ToggleButton for Font Picker -->
+            <Style
+                x:Key="FilterPillToggleStyle"
+                BasedOn="{StaticResource DefaultToggleButtonStyle}"
+                TargetType="ToggleButton">
+                <Setter Property="CornerRadius" Value="{StaticResource PillCornerRadius}" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="12,0,12,0" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
+
+            <!-- Keycap Badge Border for Shortcut Hints -->
+            <Style x:Key="KeycapBorderStyle" TargetType="Border">
+                <Setter Property="Padding" Value="6,2,6,2" />
+                <Setter Property="CornerRadius" Value="5" />
+                <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

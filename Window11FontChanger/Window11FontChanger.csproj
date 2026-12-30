@@ -5,10 +5,11 @@
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>Window11FontChanger</RootNamespace>
     <AssemblyName>Unifonts</AssemblyName>
-    <Version>5.3.0</Version>
+    <Version>5.4.0</Version>
     <Product>Unifonts</Product>
-    <Company>agentos</Company>
-    <Copyright>Copyright @ by agentech</Copyright>
+    <Company>agentech</Company>
+    <Authors>agentos</Authors>
+    <Copyright>Copyright © by agentech — Developed by agentos</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>
