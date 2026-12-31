@@ -108,6 +108,8 @@ jobs:
           if (-not (Test-Path "publish/win-arm64/Unifonts.exe")) { throw "Missing ARM64 published executable" }
           if (-not (Test-Path "publish/word-addin-x64/KhmerWordAddIn.comhost.dll")) { throw "Missing x64 Word Add-in comhost" }
           if (-not (Test-Path "publish/word-addin-arm64/KhmerWordAddIn.comhost.dll")) { throw "Missing ARM64 Word Add-in comhost" }
+          if (-not (Test-Path "publish/word-addin-x64/Resources/khmercut_crf.bin.gz")) { throw "Missing x64 KhmerCut CRF model" }
+          if (-not (Test-Path "publish/word-addin-arm64/Resources/khmercut_crf.bin.gz")) { throw "Missing ARM64 KhmerCut CRF model" }
 
       - name: Create Portable ZIP packages
         shell: pwsh

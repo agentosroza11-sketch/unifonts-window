@@ -1,5 +1,6 @@
 using KhmerProofing.Core.Dictionary;
 using KhmerProofing.Core.Normalization;
+using KhmerProofing.Core.Tokenization;
 
 namespace KhmerProofing.Core.Proofing;
 
@@ -32,15 +33,18 @@ public sealed class SpellingChecker
     private readonly DictionaryRepository _repository;
     private readonly KhmerSegmenter _segmenter;
     private readonly SuggestionEngine _suggestions;
+    private readonly KhmerCut? _khmerCut;
 
     public SpellingChecker(
         DictionaryRepository repository,
         KhmerSegmenter segmenter,
-        SuggestionEngine suggestions)
+        SuggestionEngine suggestions,
+        KhmerCut? khmerCut = null)
     {
         _repository = repository;
         _segmenter = segmenter;
         _suggestions = suggestions;
+        _khmerCut = khmerCut;
     }
 
     public bool IsCorrectWord(string word, string? documentId = null)
@@ -79,8 +83,15 @@ public sealed class SpellingChecker
                 ExtractContext(text, diag.StartIndex, diag.Length)));
         }
 
-        // 2. Validate Khmer runs directly against the Khmer Dictionary (with misspelled-word window recovery
-        //    so typos like ដំណើតការ -> ដំណើរការ are never hidden by single-letter RAC dictionary headwords)
+        // 2. Prefer KhmerCut (CRF word tokenizer ported from khmer-nltk) to cut paragraphs into accurate
+        //    Khmer words first, then check each word directly against the Khmer Dictionary.
+        if (_khmerCut is { HasCrfModel: true })
+        {
+            CheckWithKhmerCut(text, documentId, maxSuggestions, issues, ct);
+            return issues;
+        }
+
+        // Fallback when CRF model is unavailable: dictionary-guided segmentation + window recovery
         string? prevKhmer = null;
         int pos = 0;
 
@@ -206,6 +217,111 @@ public sealed class SpellingChecker
         }
 
         return issues;
+    }
+
+    private void CheckWithKhmerCut(
+        string text,
+        string? documentId,
+        int maxSuggestions,
+        List<ProofingIssue> issues,
+        CancellationToken ct)
+    {
+        var tokens = _khmerCut!.WordTokenizeWithSpans(text);
+        string? prevKhmer = null;
+
+        for (int i = 0; i < tokens.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var tok = tokens[i];
+            if (!tok.IsKhmer) continue;
+
+            string norm = KhmerNormalizer.NormalizeForLookup(tok.Text);
+            if (string.IsNullOrEmpty(norm)) continue;
+
+            // Exact match in Khmer Dictionary or user/document ignore list
+            if (_repository.Contains(norm) || _repository.IsIgnored(norm, documentId))
+            {
+                prevKhmer = norm;
+                continue;
+            }
+
+            // Valid Khmer compound (e.g. ការរួបរួម = ការ + រួបរួម, ជាថ្មី = ជា + ថ្មី) where every part is a
+            // real dictionary word without any OOV or stray 1-cluster non-word fragments
+            if (IsValidDictionaryCompound(tok.Text))
+            {
+                prevKhmer = norm;
+                continue;
+            }
+
+            // If an unknown KhmerCut token is immediately followed by an adjacent Khmer token and their
+            // combined form matches a single Khmer Dictionary compound (e.g. ដំណើត + ការ -> ដំណើរការ),
+            // report the whole misspelled compound for a cleaner 1-click replacement.
+            if (i + 1 < tokens.Count && tokens[i + 1].IsKhmer && tokens[i + 1].StartIndex == tok.EndIndex)
+            {
+                var nextTok = tokens[i + 1];
+                string combinedText = tok.Text + nextTok.Text;
+                string combinedNorm = KhmerNormalizer.NormalizeForLookup(combinedText);
+                if (!string.IsNullOrEmpty(combinedNorm) && !_repository.Contains(combinedNorm) && !_repository.IsIgnored(combinedNorm, documentId))
+                {
+                    var combinedSugg = _suggestions.SuggestSpellingCorrections(combinedNorm, prevKhmer, maxSuggestions);
+                    if (combinedSugg.Count > 0)
+                    {
+                        string topNorm = KhmerNormalizer.NormalizeForLookup(combinedSugg[0].Word);
+                        if (KhmerConfusionMatrix.WeightedDistance(combinedNorm, topNorm) <= 1.25)
+                        {
+                            issues.Add(new ProofingIssue(
+                                ProofingIssueKind.Spelling,
+                                "KM_SPELLING",
+                                combinedText,
+                                tok.StartIndex,
+                                combinedText.Length,
+                                $"ពាក្យមិនមានក្នុងវចនានុក្រម៖ '{combinedText}'",
+                                combinedSugg.Select(s => s.Word).ToList(),
+                                ExtractContext(text, tok.StartIndex, combinedText.Length)));
+                            prevKhmer = combinedNorm;
+                            i++;
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            var ranked = _suggestions.SuggestSpellingCorrections(norm, prevKhmer, maxSuggestions);
+            issues.Add(new ProofingIssue(
+                ProofingIssueKind.Spelling,
+                "KM_SPELLING",
+                tok.Text,
+                tok.StartIndex,
+                tok.Length,
+                $"ពាក្យមិនមានក្នុងវចនានុក្រម៖ '{tok.Text}'",
+                ranked.Select(s => s.Word).ToList(),
+                ExtractContext(text, tok.StartIndex, tok.Length)));
+
+            prevKhmer = norm;
+        }
+    }
+
+    private bool IsValidDictionaryCompound(string token)
+    {
+        var parts = _segmenter.SegmentWithSpans(token);
+        if (parts.Count < 2) return false;
+
+        foreach (var p in parts)
+        {
+            if (!p.IsKhmer) continue;
+            if (!p.IsKnownWord) return false;
+
+            // Reject single-cluster fragments unless they are genuine high-frequency standalone morphemes
+            if (IsSingleCluster(p.Text))
+            {
+                if (!_repository.TryGetEntry(p.Normalized, out var entry) || entry.Frequency < 1500)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private bool TryRecoverMisspelledWindow(

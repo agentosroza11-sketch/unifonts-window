@@ -142,6 +142,9 @@ if ($buildX64) {
     if (-not (Test-Path (Join-Path $publishWordX64Dir "Resources\RAC-Khmer-Dict-2022.csv"))) {
         throw "Missing x64 bundled dictionary CSV in $publishWordX64Dir\Resources"
     }
+    if (-not (Test-Path (Join-Path $publishWordX64Dir "Resources\khmercut_crf.bin.gz"))) {
+        throw "Missing x64 bundled KhmerCut CRF model in $publishWordX64Dir\Resources"
+    }
 }
 
 if ($buildArm64) {
@@ -175,6 +178,9 @@ if ($buildArm64) {
     }
     if (-not (Test-Path (Join-Path $publishWordArm64Dir "Resources\RAC-Khmer-Dict-2022.csv"))) {
         throw "Missing ARM64 bundled dictionary CSV in $publishWordArm64Dir\Resources"
+    }
+    if (-not (Test-Path (Join-Path $publishWordArm64Dir "Resources\khmercut_crf.bin.gz"))) {
+        throw "Missing ARM64 bundled KhmerCut CRF model in $publishWordArm64Dir\Resources"
     }
 }
 

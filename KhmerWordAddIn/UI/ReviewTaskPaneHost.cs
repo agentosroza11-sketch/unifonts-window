@@ -17,18 +17,18 @@ public sealed class ReviewTaskPaneHost : UserControl
 {
     private readonly Label _titleLabel;
     private readonly Label _summaryBadge;
-    private readonly Button _btnRescan;
+    private readonly RoundedButton _btnRescan;
     private readonly DataGridView _grid;
 
-    private readonly Panel _detailCard;
-    private readonly Label _detailRuleLabel;
-    private readonly Label _detailContextLabel;
+    private readonly RoundedPanel _detailCard;
+    private readonly SmoothLabel _detailRuleLabel;
+    private readonly SmoothLabel _detailContextLabel;
 
     private readonly ComboBox _suggestionCombo;
-    private readonly Button _btnGoTo;
-    private readonly Button _btnReplace;
-    private readonly Button _btnAddDict;
-    private readonly Button _btnIgnore;
+    private readonly RoundedButton _btnGoTo;
+    private readonly RoundedButton _btnReplace;
+    private readonly RoundedButton _btnAddDict;
+    private readonly RoundedButton _btnIgnore;
 
     private List<DocumentIssueItem> _issues = new();
 
@@ -101,8 +101,8 @@ public sealed class ReviewTaskPaneHost : UserControl
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
             Font = RibbonIconFactory.CreateAgentOsFont(10f)
         };
-        _grid.RowTemplate.Height = 34;
-        _grid.ColumnHeadersHeight = 32;
+        _grid.RowTemplate.Height = 38;
+        _grid.ColumnHeadersHeight = 34;
         _grid.ColumnHeadersDefaultCellStyle.Font = RibbonIconFactory.CreateAgentOsFont(9f, FontStyle.Bold);
         _grid.DefaultCellStyle.Padding = new Padding(6, 2, 6, 2);
 
@@ -125,26 +125,28 @@ public sealed class ReviewTaskPaneHost : UserControl
             Padding = new Padding(0, 8, 0, 0)
         };
 
-        _detailCard = new Panel
+        _detailCard = new RoundedPanel
         {
             Dock = DockStyle.Top,
-            Height = 76,
-            Padding = new Padding(10, 8, 10, 8)
+            Height = 104,
+            CornerRadius = 10,
+            Padding = new Padding(12, 10, 12, 10)
         };
 
-        _detailRuleLabel = new Label
+        _detailRuleLabel = new SmoothLabel
         {
             Dock = DockStyle.Top,
-            Height = 22,
+            Height = 26,
+            SingleLineEllipsis = true,
             Text = "Select an issue to inspect context",
-            Font = RibbonIconFactory.CreateAgentOsFont(9.2f, FontStyle.Bold)
+            Font = RibbonIconFactory.CreateAgentOsFont(9.5f, FontStyle.Bold)
         };
 
-        _detailContextLabel = new Label
+        _detailContextLabel = new SmoothLabel
         {
             Dock = DockStyle.Fill,
             Text = string.Empty,
-            Font = RibbonIconFactory.CreateAgentOsFont(9.5f)
+            Font = RibbonIconFactory.CreateAgentOsFont(10f)
         };
 
         _detailCard.Controls.Add(_detailContextLabel);
@@ -260,7 +262,10 @@ public sealed class ReviewTaskPaneHost : UserControl
         _summaryBadge.ForeColor = p.SubText;
 
         Color cardBg = dark ? Color.FromArgb(46, 46, 50) : Color.FromArgb(244, 246, 250);
-        _detailCard.BackColor = cardBg;
+        Color cardBorder = dark ? Color.FromArgb(66, 66, 72) : Color.FromArgb(224, 228, 235);
+        _detailCard.FillColor = cardBg;
+        _detailCard.BorderColor = cardBorder;
+        _detailCard.Invalidate();
         _detailRuleLabel.ForeColor = p.Text;
         _detailContextLabel.ForeColor = p.SubText;
 
@@ -277,11 +282,11 @@ public sealed class ReviewTaskPaneHost : UserControl
         _grid.DefaultCellStyle.SelectionBackColor = p.BadgeSelected;
         _grid.DefaultCellStyle.SelectionForeColor = p.BadgeSelectedText;
 
-        StyleButton(_btnRescan, isPrimary: true, p);
-        StyleButton(_btnReplace, isPrimary: true, p);
-        StyleButton(_btnGoTo, isPrimary: false, p);
-        StyleButton(_btnAddDict, isPrimary: false, p);
-        StyleButton(_btnIgnore, isPrimary: false, p);
+        _btnRescan.ApplyFluentPalette(p);
+        _btnReplace.ApplyFluentPalette(p);
+        _btnGoTo.ApplyFluentPalette(p);
+        _btnAddDict.ApplyFluentPalette(p);
+        _btnIgnore.ApplyFluentPalette(p);
     }
 
     private void OnSelectionChanged(object? sender, EventArgs e)
@@ -303,33 +308,15 @@ public sealed class ReviewTaskPaneHost : UserControl
         }
     }
 
-    private static Button CreateFluentButton(string text, bool isPrimary) =>
+    private static RoundedButton CreateFluentButton(string text, bool isPrimary) =>
         new()
         {
             Text = text,
+            IsPrimary = isPrimary,
+            CornerRadius = 6,
             Dock = DockStyle.Fill,
-            Height = 32,
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand,
+            Height = 34,
             Font = RibbonIconFactory.CreateAgentOsFont(9.2f, isPrimary ? FontStyle.Bold : FontStyle.Regular),
-            Margin = new Padding(2, 3, 2, 3)
+            Margin = new Padding(3, 3, 3, 3)
         };
-
-    private static void StyleButton(Button btn, bool isPrimary, ThemePalette p)
-    {
-        if (isPrimary)
-        {
-            btn.BackColor = p.BadgeSelected;
-            btn.ForeColor = p.BadgeSelectedText;
-            btn.FlatAppearance.BorderColor = p.BadgeSelected;
-            btn.FlatAppearance.BorderSize = 1;
-        }
-        else
-        {
-            btn.BackColor = p.BadgeNormal;
-            btn.ForeColor = p.Text;
-            btn.FlatAppearance.BorderColor = p.Border;
-            btn.FlatAppearance.BorderSize = 1;
-        }
-    }
 }

@@ -16,22 +16,22 @@ namespace KhmerWordAddIn.UI;
 public sealed class DictionaryTaskPaneHost : UserControl
 {
     private readonly Label _titleLabel;
-    private readonly Label _countBadge;
+    private readonly RoundedBadgeLabel _countBadge;
     private readonly TextBox _searchBox;
     private readonly System.Windows.Forms.Timer _searchDebounce;
     private readonly DataGridView _grid;
 
-    private readonly Panel _detailCard;
-    private readonly Label _detailWordLabel;
-    private readonly Label _detailMetaLabel;
+    private readonly RoundedPanel _detailCard;
+    private readonly SmoothLabel _detailWordLabel;
+    private readonly SmoothLabel _detailMetaLabel;
     private readonly TextBox _detailDefBox;
 
     private readonly TextBox _newWordBox;
     private readonly TextBox _newDefBox;
-    private readonly Button _btnAdd;
-    private readonly Button _btnDelete;
-    private readonly Button _btnImport;
-    private readonly Button _btnExport;
+    private readonly RoundedButton _btnAdd;
+    private readonly RoundedButton _btnDelete;
+    private readonly RoundedButton _btnImport;
+    private readonly RoundedButton _btnExport;
 
     private DictionaryRepository? _repository;
     private IReadOnlyList<DictEntry> _visibleEntries = Array.Empty<DictEntry>();
@@ -68,11 +68,11 @@ public sealed class DictionaryTaskPaneHost : UserControl
             Margin = new Padding(0, 0, 0, 6)
         };
 
-        _countBadge = new Label
+        _countBadge = new RoundedBadgeLabel
         {
             Text = "0 words",
-            AutoSize = true,
-            Padding = new Padding(8, 3, 8, 3),
+            CornerRadius = 8,
+            Padding = new Padding(10, 4, 10, 4),
             Font = RibbonIconFactory.CreateAgentOsFont(8.5f, FontStyle.Bold),
             Margin = new Padding(6, 2, 0, 6)
         };
@@ -116,8 +116,8 @@ public sealed class DictionaryTaskPaneHost : UserControl
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
             Font = RibbonIconFactory.CreateAgentOsFont(10f)
         };
-        _grid.RowTemplate.Height = 34; // Protects stacked Khmer Coeng subscripts in Agentos UI
-        _grid.ColumnHeadersHeight = 32;
+        _grid.RowTemplate.Height = 38; // Protects stacked Khmer Coeng subscripts in Agentos UI
+        _grid.ColumnHeadersHeight = 34;
         _grid.ColumnHeadersDefaultCellStyle.Font = RibbonIconFactory.CreateAgentOsFont(9f, FontStyle.Bold);
         _grid.DefaultCellStyle.Padding = new Padding(6, 2, 6, 2);
 
@@ -137,25 +137,28 @@ public sealed class DictionaryTaskPaneHost : UserControl
             Padding = new Padding(0, 8, 0, 0)
         };
 
-        _detailCard = new Panel
+        _detailCard = new RoundedPanel
         {
             Dock = DockStyle.Top,
-            Height = 112,
-            Padding = new Padding(10, 8, 10, 8)
+            Height = 124,
+            CornerRadius = 10,
+            Padding = new Padding(12, 10, 12, 10)
         };
 
-        _detailWordLabel = new Label
+        _detailWordLabel = new SmoothLabel
         {
             Dock = DockStyle.Top,
-            Height = 28,
+            Height = 30,
+            SingleLineEllipsis = true,
             Text = "Select a word to inspect definition",
-            Font = RibbonIconFactory.CreateAgentOsFont(12f, FontStyle.Bold)
+            Font = RibbonIconFactory.CreateAgentOsFont(11.5f, FontStyle.Bold)
         };
 
-        _detailMetaLabel = new Label
+        _detailMetaLabel = new SmoothLabel
         {
             Dock = DockStyle.Top,
-            Height = 20,
+            Height = 22,
+            SingleLineEllipsis = true,
             Text = string.Empty,
             Font = RibbonIconFactory.CreateAgentOsFont(8.5f)
         };
@@ -251,8 +254,9 @@ public sealed class DictionaryTaskPaneHost : UserControl
         ForeColor = p.Text;
         _titleLabel.ForeColor = p.Text;
 
-        _countBadge.BackColor = dark ? Color.FromArgb(45, 70, 95) : Color.FromArgb(230, 242, 253);
-        _countBadge.ForeColor = dark ? Color.FromArgb(145, 205, 255) : Color.FromArgb(0, 103, 192);
+        _countBadge.PillFillColor = dark ? Color.FromArgb(45, 70, 95) : Color.FromArgb(230, 242, 253);
+        _countBadge.PillTextColor = dark ? Color.FromArgb(145, 205, 255) : Color.FromArgb(0, 103, 192);
+        _countBadge.Invalidate();
 
         _searchBox.BackColor = p.BadgeNormal;
         _searchBox.ForeColor = p.Text;
@@ -262,7 +266,10 @@ public sealed class DictionaryTaskPaneHost : UserControl
         _newDefBox.ForeColor = p.Text;
 
         Color cardBg = dark ? Color.FromArgb(46, 46, 50) : Color.FromArgb(244, 246, 250);
-        _detailCard.BackColor = cardBg;
+        Color cardBorder = dark ? Color.FromArgb(66, 66, 72) : Color.FromArgb(224, 228, 235);
+        _detailCard.FillColor = cardBg;
+        _detailCard.BorderColor = cardBorder;
+        _detailCard.Invalidate();
         _detailWordLabel.ForeColor = p.Text;
         _detailMetaLabel.ForeColor = p.SubText;
         _detailDefBox.BackColor = cardBg;
@@ -278,10 +285,10 @@ public sealed class DictionaryTaskPaneHost : UserControl
         _grid.DefaultCellStyle.SelectionBackColor = p.BadgeSelected;
         _grid.DefaultCellStyle.SelectionForeColor = p.BadgeSelectedText;
 
-        StyleButton(_btnAdd, isPrimary: true, p);
-        StyleButton(_btnDelete, isPrimary: false, p);
-        StyleButton(_btnImport, isPrimary: false, p);
-        StyleButton(_btnExport, isPrimary: false, p);
+        _btnAdd.ApplyFluentPalette(p);
+        _btnDelete.ApplyFluentPalette(p);
+        _btnImport.ApplyFluentPalette(p);
+        _btnExport.ApplyFluentPalette(p);
     }
 
     protected override void Dispose(bool disposing)
@@ -412,33 +419,15 @@ public sealed class DictionaryTaskPaneHost : UserControl
         }
     }
 
-    private static Button CreateFluentButton(string text, bool isPrimary) =>
+    private static RoundedButton CreateFluentButton(string text, bool isPrimary) =>
         new()
         {
             Text = text,
+            IsPrimary = isPrimary,
+            CornerRadius = 6,
             Dock = DockStyle.Fill,
-            Height = 32,
-            FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand,
+            Height = 34,
             Font = RibbonIconFactory.CreateAgentOsFont(9.2f, isPrimary ? FontStyle.Bold : FontStyle.Regular),
-            Margin = new Padding(2, 3, 2, 3)
+            Margin = new Padding(3, 3, 3, 3)
         };
-
-    private static void StyleButton(Button btn, bool isPrimary, ThemePalette p)
-    {
-        if (isPrimary)
-        {
-            btn.BackColor = p.BadgeSelected;
-            btn.ForeColor = p.BadgeSelectedText;
-            btn.FlatAppearance.BorderColor = p.BadgeSelected;
-            btn.FlatAppearance.BorderSize = 1;
-        }
-        else
-        {
-            btn.BackColor = p.BadgeNormal;
-            btn.ForeColor = p.Text;
-            btn.FlatAppearance.BorderColor = p.Border;
-            btn.FlatAppearance.BorderSize = 1;
-        }
-    }
 }

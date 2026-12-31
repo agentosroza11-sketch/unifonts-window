@@ -263,7 +263,7 @@ public sealed class KhmerWordAddInConnect : IDTExtensibility2, IRibbonExtensibil
         {
             var lunar = KhmerLunarCalendar.FromGregorian(DateOnly.FromDateTime(DateTime.Today));
             using var undo = new UndoScope(_wordApp, "Insert Official Khmer Date");
-            _wordApp.Selection.TypeText(lunar.FormatOfficialWithSolar());
+            _wordApp.Selection.TypeText(lunar.FormatOfficial());
         }
         catch (Exception ex)
         {

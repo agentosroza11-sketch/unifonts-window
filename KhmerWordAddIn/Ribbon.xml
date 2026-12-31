@@ -26,25 +26,10 @@
                         onAction="OnToggleAutoSuggest" />
         </group>
 
-        <group id="GroupKhmerTools" label="ឧបករណ៍ខ្មែរ">
-          <button id="BtnToKhmerDigits"
-                  label="123 → ១២៣"
-                  supertip="បំប្លែងលេខអារ៉ាប់ (0-9) ទៅជាលេខខ្មែរ (០-៩)។"
-                  size="large"
-                  getImage="GetRibbonImage"
-                  onAction="OnToKhmerDigits" />
-          <button id="BtnNumberToWords"
-                  label="លេខ → អក្សរ"
-                  supertip="បំប្លែងលេខ ឬចំនួនទឹកប្រាក់ដែលបានជ្រើសទៅជាអក្សរខ្មែរផ្លូវការ។"
-                  size="large"
-                  getImage="GetRibbonImage"
-                  onAction="OnNumberToWords" />
-        </group>
-
         <group id="GroupCalendar" label="កាលបរិច្ឆេទ និងក្បាលលិខិត">
           <button id="BtnInsertKhmerDate"
                   label="កាលបរិច្ឆេទខ្មែរ"
-                  supertip="បញ្ចូលកាលបរិច្ឆេទចន្ទគតិ និងសុរិយគតិផ្លូវការរបស់កម្ពុជាថ្ងៃនេះ។"
+                  supertip="បញ្ចូលកាលបរិច្ឆេទចន្ទគតិផ្លូវការរបស់កម្ពុជាថ្ងៃនេះ។"
                   size="large"
                   getImage="GetRibbonImage"
                   onAction="OnInsertKhmerDate" />

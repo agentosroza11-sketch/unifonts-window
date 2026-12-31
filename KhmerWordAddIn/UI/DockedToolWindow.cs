@@ -12,6 +12,8 @@ namespace KhmerWordAddIn.UI;
 public sealed class DockedToolWindow : Form
 {
     private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    private const int DWMWCP_ROUND = 2;
 
     private readonly Control _content;
     private readonly int _preferredWidth;
@@ -111,6 +113,8 @@ public sealed class DockedToolWindow : Form
         {
             int useDark = dark ? 1 : 0;
             DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref useDark, sizeof(int));
+            int cornerPref = DWMWCP_ROUND;
+            DwmSetWindowAttribute(Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
         }
         catch
         {

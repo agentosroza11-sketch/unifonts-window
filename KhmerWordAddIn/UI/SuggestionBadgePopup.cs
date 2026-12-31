@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using KhmerWordAddIn.Interop;
@@ -20,7 +21,6 @@ public sealed class SuggestionBadgePopup : Form
     private const int WS_EX_NOACTIVATE = 0x08000000;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int WS_EX_TOPMOST = 0x00000008;
-    private const int CS_DROPSHADOW = 0x00020000;
     private const int WM_MOUSEACTIVATE = 0x0021;
     private const int MA_NOACTIVATE = 3;
     private const int SW_HIDE = 0;
@@ -29,6 +29,8 @@ public sealed class SuggestionBadgePopup : Form
     private const uint SWP_NOACTIVATE = 0x0010;
     private const uint SWP_SHOWWINDOW = 0x0040;
     private const uint SWP_NOOWNERZORDER = 0x0200;
+    private const int DWMWA_NCRENDERING_POLICY = 2;
+    private const int DWMNCRP_DISABLED = 1;
     private const uint RDW_INVALIDATE = 0x0001;
     private const uint RDW_ERASE = 0x0004;
     private const uint RDW_ALLCHILDREN = 0x0080;
@@ -72,7 +74,6 @@ public sealed class SuggestionBadgePopup : Form
         {
             CreateParams cp = base.CreateParams;
             cp.ExStyle |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST;
-            cp.ClassStyle |= CS_DROPSHADOW;
             return cp;
         }
     }
@@ -142,11 +143,22 @@ public sealed class SuggestionBadgePopup : Form
         if (!IsHandleCreated)
         {
             CreateHandle();
+            try
+            {
+                int ncrp = DWMNCRP_DISABLED;
+                DwmSetWindowAttribute(Handle, DWMWA_NCRENDERING_POLICY, ref ncrp, sizeof(int));
+            }
+            catch { }
         }
 
         // Keep WinForms ClientRectangle/Width/Height synchronized with the native HWND bounds
-        // before showing so OnPaint never paints against a stale 0x0 or 300x300 client rect.
+        // and clip to a clean rounded region with zero drop shadow.
         Bounds = new Rectangle(loc, popupSize);
+        using (var regionPath = CreateRoundedRect(new Rectangle(0, 0, popupSize.Width, popupSize.Height), 8))
+        {
+            Region?.Dispose();
+            Region = new Region(regionPath);
+        }
 
         SetWindowPos(
             Handle,
@@ -245,13 +257,16 @@ public sealed class SuggestionBadgePopup : Form
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
 
-        // Background + outer Fluent border
+        // Background + smooth outer Fluent rounded border
         using (var bgBrush = new SolidBrush(_cachedPalette.Surface))
         using (var borderPen = new Pen(_cachedPalette.Border, 1f))
+        using (var outerPath = CreateRoundedRect(new Rectangle(0, 0, Width - 1, Height - 1), 8))
         {
             g.FillRectangle(bgBrush, ClientRectangle);
-            g.DrawRectangle(borderPen, 0, 0, Width - 1, Height - 1);
+            g.DrawPath(borderPen, outerPath);
         }
 
         // Paint each Khmer suggestion pill badge directly
@@ -380,4 +395,7 @@ public sealed class SuggestionBadgePopup : Form
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 }

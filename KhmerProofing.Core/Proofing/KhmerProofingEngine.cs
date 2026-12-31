@@ -1,18 +1,20 @@
 using KhmerProofing.Core.Conversion;
 using KhmerProofing.Core.Dictionary;
+using KhmerProofing.Core.Tokenization;
 
 namespace KhmerProofing.Core.Proofing;
 
 /// <summary>
 /// High-level facade bundling DictionaryRepository, BigramModel, AdaptiveDictionary,
-/// KhmerSegmenter, SuggestionEngine, SpellingChecker, GrammarChecker, and Transliterator.
-/// Shared by KhmerWordAddIn and Unifonts WinUI 3 app.
+/// KhmerCut (CRF word/sentence tokenizer), KhmerSegmenter, SuggestionEngine, SpellingChecker,
+/// GrammarChecker, and Transliterator. Shared by KhmerWordAddIn and Unifonts WinUI 3 app.
 /// </summary>
 public sealed class KhmerProofingEngine
 {
     public DictionaryRepository Dictionary { get; }
     public BigramModel Bigrams { get; }
     public AdaptiveDictionary Adaptive { get; }
+    public KhmerCut Cut { get; }
     public KhmerSegmenter Segmenter { get; }
     public SuggestionEngine Suggestions { get; }
     public SpellingChecker Spelling { get; }
@@ -22,14 +24,16 @@ public sealed class KhmerProofingEngine
     public KhmerProofingEngine(
         DictionaryRepository dictionary,
         BigramModel bigrams,
-        AdaptiveDictionary adaptive)
+        AdaptiveDictionary adaptive,
+        KhmerCut? khmerCut = null)
     {
         Dictionary = dictionary;
         Bigrams = bigrams;
         Adaptive = adaptive;
+        Cut = khmerCut ?? new KhmerCut(null);
         Segmenter = new KhmerSegmenter(dictionary, bigrams);
         Suggestions = new SuggestionEngine(dictionary, bigrams, adaptive);
-        Spelling = new SpellingChecker(dictionary, Segmenter, Suggestions);
+        Spelling = new SpellingChecker(dictionary, Segmenter, Suggestions, Cut);
         Grammar = new GrammarChecker(Segmenter);
         Transliterator = new Transliterator(adaptive);
     }
@@ -103,7 +107,11 @@ public sealed class KhmerProofingEngine
 
         var bigrams = BigramModel.CreateBuiltInSeed();
         var adaptive = new AdaptiveDictionary(adaptivePath);
-        return new KhmerProofingEngine(repo, bigrams, adaptive);
+        string? crfHint = !string.IsNullOrWhiteSpace(externalCsvDictionaryPath)
+            ? (Directory.Exists(externalCsvDictionaryPath) ? externalCsvDictionaryPath : Path.GetDirectoryName(externalCsvDictionaryPath))
+            : dir;
+        var khmerCut = KhmerCut.CreateDefault(crfHint);
+        return new KhmerProofingEngine(repo, bigrams, adaptive, khmerCut);
     }
 
     public static List<string> DiscoverDictionaryCsvFiles(string dataDirectory, string? externalCsvPathOrDir = null)
