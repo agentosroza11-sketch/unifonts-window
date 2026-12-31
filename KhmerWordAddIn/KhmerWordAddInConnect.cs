@@ -387,7 +387,7 @@ public sealed class KhmerWordAddInConnect : IDTExtensibility2, IRibbonExtensibil
             if (_wordApp is { } app && DocumentScanner.TryReplaceIssue(app, app.ActiveDocument, args.Issue, args.Replacement))
             {
                 _engine?.Adaptive.RecordAccepted(args.Replacement);
-                _reviewPane.RemoveIssue(args.Issue);
+                _reviewPane.RemoveIssue(args.Issue, args.Replacement.Length);
             }
         };
         _reviewPane.AddToDictionaryRequested += (_, issue) =>

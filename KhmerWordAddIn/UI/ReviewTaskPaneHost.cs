@@ -214,13 +214,39 @@ public sealed class ReviewTaskPaneHost : UserControl
         _summaryBadge.Text = _issues.Count == 0
             ? "No Khmer issues found!"
             : $"Found {_issues.Count:N0} Khmer issue(s)";
+
+        if (_issues.Count == 0)
+        {
+            _detailRuleLabel.Text = "Select an issue to inspect context";
+            _detailContextLabel.Text = string.Empty;
+            _suggestionCombo.Items.Clear();
+            _suggestionCombo.Text = string.Empty;
+        }
+
         ApplyTheme();
     }
 
-    public void RemoveIssue(DocumentIssueItem issue)
+    public void RemoveIssue(DocumentIssueItem issue, int? replacementLength = null)
     {
-        _issues.Remove(issue);
-        SetIssues(new List<DocumentIssueItem>(_issues));
+        int delta = replacementLength.HasValue ? replacementLength.Value - issue.Word.Length : 0;
+        var updated = new List<DocumentIssueItem>(_issues.Count);
+        foreach (var item in _issues)
+        {
+            if (ReferenceEquals(item, issue)) continue;
+            if (delta != 0 && item.StoryType == issue.StoryType && item.RangeStart >= issue.RangeEnd)
+            {
+                updated.Add(item with
+                {
+                    RangeStart = item.RangeStart + delta,
+                    RangeEnd = item.RangeEnd + delta
+                });
+            }
+            else
+            {
+                updated.Add(item);
+            }
+        }
+        SetIssues(updated);
     }
 
     public void ApplyTheme()

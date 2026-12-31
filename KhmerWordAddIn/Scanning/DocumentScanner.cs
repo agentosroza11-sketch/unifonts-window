@@ -173,25 +173,43 @@ public sealed class DocumentScanner
 
                     if (!string.IsNullOrEmpty(text) && KhmerUnicode.ContainsKhmer(text))
                     {
-                        for (int offset = 0; offset < text.Length; offset += chunkChars)
+                        int offset = 0;
+                        while (offset < text.Length)
                         {
                             int len = Math.Min(chunkChars, text.Length - offset);
+                            // Avoid splitting a Khmer word mid-run across chunk boundaries
+                            if (offset + len < text.Length)
+                            {
+                                int split = len;
+                                while (split > chunkChars / 2 && KhmerUnicode.IsKhmerLetterOrMark(text[offset + split - 1]))
+                                {
+                                    split--;
+                                }
+                                if (split > chunkChars / 2)
+                                {
+                                    len = split;
+                                }
+                            }
+
                             string slice = text.Substring(offset, len);
-                            if (!KhmerUnicode.ContainsKhmer(slice)) continue;
-
-                            int page = 1;
-                            try
+                            if (KhmerUnicode.ContainsKhmer(slice))
                             {
-                                // wdActiveEndPageNumber == 3
-                                dynamic sub = document.Range(storyStart + offset, storyStart + offset + 1);
-                                page = (int)sub.Information[3];
-                            }
-                            catch
-                            {
-                                // Headers/footers may not report page numbers cleanly
+                                int page = 1;
+                                try
+                                {
+                                    // wdActiveEndPageNumber == 3
+                                    dynamic sub = document.Range(storyStart + offset, storyStart + offset + 1);
+                                    page = (int)sub.Information[3];
+                                }
+                                catch
+                                {
+                                    // Headers/footers may not report page numbers cleanly
+                                }
+
+                                chunks.Add(new StoryChunk(storyType, label, storyStart + offset, page, slice));
                             }
 
-                            chunks.Add(new StoryChunk(storyType, label, storyStart + offset, page, slice));
+                            offset += len;
                         }
                     }
 

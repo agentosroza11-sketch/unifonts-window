@@ -122,6 +122,29 @@ public class ProofingEngineTests
         Assert.True(engine.Dictionary.Count > 35_000, $"Expected > 35,000 unique Khmer words from 44k RAC CSV, got {engine.Dictionary.Count}");
     }
 
+    [Fact]
+    public void SpellingCheckerCatchesMisspelledKhmerWordAgainstFullRacDictionary()
+    {
+        string csvPath = Path.Combine(AppContext.BaseDirectory, "Resources", "RAC-Khmer-Dict-2022.csv");
+        Assert.True(File.Exists(csvPath));
+
+        var engine = KhmerProofingEngine.CreateDefault(
+            dataDirectory: Path.Combine(Path.GetTempPath(), $"khmer-spell-test-{Guid.NewGuid():N}"),
+            externalCsvDictionaryPath: csvPath);
+
+        // Standalone misspelled word: ដំណើតការ -> should suggest ដំណើរការ from RAC Khmer Dictionary
+        var standaloneIssues = engine.Spelling.CheckText("ដំណើតការ");
+        Assert.Contains(standaloneIssues, i => i.Word == "ដំណើតការ" && i.Suggestions.Contains("ដំណើរការ"));
+
+        // Continuous Khmer text without spaces: ដូចជាដំណើតការមិនល្អ -> should recover & flag ដំណើតការ -> ដំណើរការ
+        var sentenceIssues = engine.Spelling.CheckText("ពិនិត្យអក្ខរាវិរុទ្ធ ដូចជាដំណើតការមិនល្អ");
+        Assert.Contains(sentenceIssues, i => i.Word == "ដំណើតការ" && i.Suggestions.Contains("ដំណើរការ"));
+
+        // Correct Khmer sentence using RAC dictionary words -> 0 spelling errors
+        var cleanIssues = engine.Spelling.CheckText("ពិនិត្យអក្ខរាវិរុទ្ធ ដូចជាដំណើរការល្អ");
+        Assert.DoesNotContain(cleanIssues, i => i.Kind == ProofingIssueKind.Spelling);
+    }
+
     private static KhmerProofingEngine CreateInMemoryEngine()
     {
         var repo = DictionaryRepository.CreateWithBuiltInSeed();
