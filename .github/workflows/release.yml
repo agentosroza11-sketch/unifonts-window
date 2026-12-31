@@ -34,7 +34,7 @@ jobs:
         run: |
           [xml]$proj = Get-Content "Window11FontChanger/Window11FontChanger.csproj"
           $version = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
-          if (-not $version) { $version = "5.4.0" }
+          if (-not $version) { $version = "5.6.0" }
           if ($env:GITHUB_REF_TYPE -eq "tag") {
             $tag = $env:GITHUB_REF_NAME
             $version = $tag.TrimStart("v")
@@ -47,7 +47,13 @@ jobs:
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Building Unifonts version $version (numeric: $numericVersion, tag: $tag)"
 
-      - name: Publish Unifonts (x64)
+      - name: Run KhmerProofing.Core unit tests
+        shell: pwsh
+        run: |
+          dotnet test Tests/KhmerProofing.Core.Tests/KhmerProofing.Core.Tests.csproj --verbosity minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish Unifonts & Word Add-in (x64)
         shell: pwsh
         run: |
           $outDir = (Join-Path $PWD "publish/win-x64") + "/"
@@ -61,7 +67,17 @@ jobs:
             -p:PublishDir="$outDir"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Publish Unifonts (ARM64)
+          $wordDir = (Join-Path $PWD "publish/word-addin-x64") + "/"
+          dotnet publish KhmerWordAddIn/KhmerWordAddIn.csproj `
+            -c Release `
+            -p:Platform=x64 `
+            -r win-x64 `
+            -p:SelfContained=false `
+            -p:Version="${{ steps.ver.outputs.version }}" `
+            -p:PublishDir="$wordDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish Unifonts & Word Add-in (ARM64)
         shell: pwsh
         run: |
           $outDir = (Join-Path $PWD "publish/win-arm64") + "/"
@@ -75,11 +91,23 @@ jobs:
             -p:PublishDir="$outDir"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+          $wordDir = (Join-Path $PWD "publish/word-addin-arm64") + "/"
+          dotnet publish KhmerWordAddIn/KhmerWordAddIn.csproj `
+            -c Release `
+            -p:Platform=ARM64 `
+            -r win-arm64 `
+            -p:SelfContained=false `
+            -p:Version="${{ steps.ver.outputs.version }}" `
+            -p:PublishDir="$wordDir"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Verify published binaries
         shell: pwsh
         run: |
           if (-not (Test-Path "publish/win-x64/Unifonts.exe")) { throw "Missing x64 published executable" }
           if (-not (Test-Path "publish/win-arm64/Unifonts.exe")) { throw "Missing ARM64 published executable" }
+          if (-not (Test-Path "publish/word-addin-x64/KhmerWordAddIn.comhost.dll")) { throw "Missing x64 Word Add-in comhost" }
+          if (-not (Test-Path "publish/word-addin-arm64/KhmerWordAddIn.comhost.dll")) { throw "Missing ARM64 Word Add-in comhost" }
 
       - name: Create Portable ZIP packages
         shell: pwsh
@@ -112,13 +140,13 @@ jobs:
           if (-not $iscc) { throw "ISCC.exe not found" }
 
           $ver = "${{ steps.ver.outputs.numeric_version }}"
-          & $iscc "/DMyAppVersion=$ver" "/DMyArch=x64" "/DMyPublishDir=publish\win-x64" "install_script.iss"
+          & $iscc "/DMyAppVersion=$ver" "/DMyArch=x64" "/DMyPublishDir=publish\win-x64" "/DMyWordAddInDir=publish\word-addin-x64" "install_script.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          & $iscc "/DMyAppVersion=$ver" "/DMyArch=arm64" "/DMyPublishDir=publish\win-arm64" "install_script.iss"
+          & $iscc "/DMyAppVersion=$ver" "/DMyArch=arm64" "/DMyPublishDir=publish\win-arm64" "/DMyWordAddInDir=publish\word-addin-arm64" "install_script.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-          & $iscc "/DMyAppVersion=$ver" "/DMyArch=universal" "/DMyPublishDirX64=publish\win-x64" "/DMyPublishDirArm64=publish\win-arm64" "install_script.iss"
+          & $iscc "/DMyAppVersion=$ver" "/DMyArch=universal" "/DMyPublishDirX64=publish\win-x64" "/DMyPublishDirArm64=publish\win-arm64" "/DMyWordAddInDirX64=publish\word-addin-x64" "/DMyWordAddInDirArm64=publish\word-addin-arm64" "install_script.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           Get-ChildItem dist

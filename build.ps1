@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Builds Unifonts (x64 / ARM64), Portable ZIPs, and Inno Setup Installers.
+    Builds Unifonts (x64 / ARM64), Khmer Word COM Add-in (x64 / ARM64), Portable ZIPs, and Inno Setup Installers.
 
 .EXAMPLE
     .\build.ps1
-    Builds x64, ARM64, Portable ZIPs, and all installers (x64, ARM64, Universal).
+    Runs unit tests, publishes x64 & ARM64 (Unifonts + KhmerWordAddIn), creates Portable ZIPs, and builds all installers.
 
 .EXAMPLE
     .\build.ps1 -Arch x64 -SkipInstaller
@@ -24,6 +24,9 @@ param(
 
     [string]$Version = "",
 
+    [string]$RestoreConfigFile = "",
+
+    [switch]$SkipTests,
     [switch]$SkipZip,
     [switch]$SkipInstaller,
     [switch]$Clean
@@ -33,6 +36,8 @@ $ErrorActionPreference = "Stop"
 
 $RootDir = $PSScriptRoot
 $CsprojPath = Join-Path $RootDir "Window11FontChanger\Window11FontChanger.csproj"
+$WordAddInCsprojPath = Join-Path $RootDir "KhmerWordAddIn\KhmerWordAddIn.csproj"
+$TestsCsprojPath = Join-Path $RootDir "Tests\KhmerProofing.Core.Tests\KhmerProofing.Core.Tests.csproj"
 $IssPath = Join-Path $RootDir "install_script.iss"
 $PublishRoot = Join-Path $RootDir "publish"
 $DistDir = Join-Path $RootDir "dist"
@@ -53,6 +58,11 @@ function Invoke-Checked {
     }
 }
 
+$extraRestoreArgs = @()
+if ($RestoreConfigFile) {
+    $extraRestoreArgs = @("-p:RestoreConfigFile=$RestoreConfigFile")
+}
+
 # 1. Verify dotnet SDK
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw ".NET SDK (dotnet) was not found in PATH. Install .NET 10 SDK first."
@@ -63,11 +73,11 @@ if (-not $Version) {
     [xml]$proj = Get-Content $CsprojPath
     $Version = ($proj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
     if ($Version) { $Version = $Version.Trim() }
-    if (-not $Version) { $Version = "5.4.0" }
+    if (-not $Version) { $Version = "5.6.0" }
 }
 $NumericVersion = ($Version -split '-')[0]
 
-Write-Host "Unifonts Build Script" -ForegroundColor Green
+Write-Host "Unifonts + Khmer Word Add-in Build Script" -ForegroundColor Green
 Write-Host "  Version       : $Version (installer: $NumericVersion)"
 Write-Host "  Configuration : $Configuration"
 Write-Host "  Target Arch   : $Arch"
@@ -81,17 +91,28 @@ if ($Clean) {
 
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 
+# 4. Run Core unit tests
+if (-not $SkipTests -and (Test-Path $TestsCsprojPath)) {
+    Write-Step "Running KhmerProofing.Core unit tests"
+    Invoke-Checked -FilePath "dotnet" -Arguments (@(
+        "test", $TestsCsprojPath,
+        "--verbosity", "minimal"
+    ) + $extraRestoreArgs)
+}
+
 # Determine which runtimes to publish
 $buildX64 = $Arch -in @("all", "x64", "universal")
 $buildArm64 = $Arch -in @("all", "arm64", "universal")
 
 $publishX64Dir = Join-Path $PublishRoot "win-x64"
 $publishArm64Dir = Join-Path $PublishRoot "win-arm64"
+$publishWordX64Dir = Join-Path $PublishRoot "word-addin-x64"
+$publishWordArm64Dir = Join-Path $PublishRoot "word-addin-arm64"
 
-# 4. Publish self-contained binaries
+# 5. Publish self-contained binaries (Unifonts + KhmerWordAddIn)
 if ($buildX64) {
     Write-Step "Publishing Unifonts (x64, $Configuration)"
-    Invoke-Checked -FilePath "dotnet" -Arguments @(
+    Invoke-Checked -FilePath "dotnet" -Arguments (@(
         "publish", $CsprojPath,
         "-c", $Configuration,
         "-p:Platform=x64",
@@ -100,15 +121,32 @@ if ($buildX64) {
         "-p:WindowsAppSDKSelfContained=true",
         "-p:Version=$Version",
         "-p:PublishDir=$publishX64Dir\"
-    )
+    ) + $extraRestoreArgs)
     if (-not (Test-Path (Join-Path $publishX64Dir "Unifonts.exe"))) {
         throw "Missing x64 published executable in $publishX64Dir"
+    }
+
+    Write-Step "Publishing KhmerWordAddIn (x64, $Configuration)"
+    Invoke-Checked -FilePath "dotnet" -Arguments (@(
+        "publish", $WordAddInCsprojPath,
+        "-c", $Configuration,
+        "-p:Platform=x64",
+        "-r", "win-x64",
+        "-p:SelfContained=false",
+        "-p:Version=$Version",
+        "-p:PublishDir=$publishWordX64Dir\"
+    ) + $extraRestoreArgs)
+    if (-not (Test-Path (Join-Path $publishWordX64Dir "KhmerWordAddIn.comhost.dll"))) {
+        throw "Missing x64 KhmerWordAddIn.comhost.dll in $publishWordX64Dir"
+    }
+    if (-not (Test-Path (Join-Path $publishWordX64Dir "Resources\RAC-Khmer-Dict-2022.csv"))) {
+        throw "Missing x64 bundled dictionary CSV in $publishWordX64Dir\Resources"
     }
 }
 
 if ($buildArm64) {
     Write-Step "Publishing Unifonts (ARM64, $Configuration)"
-    Invoke-Checked -FilePath "dotnet" -Arguments @(
+    Invoke-Checked -FilePath "dotnet" -Arguments (@(
         "publish", $CsprojPath,
         "-c", $Configuration,
         "-p:Platform=ARM64",
@@ -117,13 +155,30 @@ if ($buildArm64) {
         "-p:WindowsAppSDKSelfContained=true",
         "-p:Version=$Version",
         "-p:PublishDir=$publishArm64Dir\"
-    )
+    ) + $extraRestoreArgs)
     if (-not (Test-Path (Join-Path $publishArm64Dir "Unifonts.exe"))) {
         throw "Missing ARM64 published executable in $publishArm64Dir"
     }
+
+    Write-Step "Publishing KhmerWordAddIn (ARM64, $Configuration)"
+    Invoke-Checked -FilePath "dotnet" -Arguments (@(
+        "publish", $WordAddInCsprojPath,
+        "-c", $Configuration,
+        "-p:Platform=ARM64",
+        "-r", "win-arm64",
+        "-p:SelfContained=false",
+        "-p:Version=$Version",
+        "-p:PublishDir=$publishWordArm64Dir\"
+    ) + $extraRestoreArgs)
+    if (-not (Test-Path (Join-Path $publishWordArm64Dir "KhmerWordAddIn.comhost.dll"))) {
+        throw "Missing ARM64 KhmerWordAddIn.comhost.dll in $publishWordArm64Dir"
+    }
+    if (-not (Test-Path (Join-Path $publishWordArm64Dir "Resources\RAC-Khmer-Dict-2022.csv"))) {
+        throw "Missing ARM64 bundled dictionary CSV in $publishWordArm64Dir\Resources"
+    }
 }
 
-# 5. Create Portable ZIP packages
+# 6. Create Portable ZIP packages
 if (-not $SkipZip) {
     Write-Step "Creating Portable ZIP packages"
     if ($buildX64) {
@@ -138,7 +193,7 @@ if (-not $SkipZip) {
     }
 }
 
-# 6. Build Inno Setup 6 installers
+# 7. Build Inno Setup 6 installers
 if (-not $SkipInstaller) {
     $iscc = @(
         "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
@@ -159,6 +214,7 @@ if (-not $SkipInstaller) {
                     "/DMyAppVersion=$NumericVersion",
                     "/DMyArch=x64",
                     "/DMyPublishDir=publish\win-x64",
+                    "/DMyWordAddInDir=publish\word-addin-x64",
                     $IssPath
                 )
             }
@@ -168,6 +224,7 @@ if (-not $SkipInstaller) {
                     "/DMyAppVersion=$NumericVersion",
                     "/DMyArch=arm64",
                     "/DMyPublishDir=publish\win-arm64",
+                    "/DMyWordAddInDir=publish\word-addin-arm64",
                     $IssPath
                 )
             }
@@ -178,6 +235,8 @@ if (-not $SkipInstaller) {
                     "/DMyArch=universal",
                     "/DMyPublishDirX64=publish\win-x64",
                     "/DMyPublishDirArm64=publish\win-arm64",
+                    "/DMyWordAddInDirX64=publish\word-addin-x64",
+                    "/DMyWordAddInDirArm64=publish\word-addin-arm64",
                     $IssPath
                 )
             }
@@ -188,6 +247,6 @@ if (-not $SkipInstaller) {
     }
 }
 
-# 7. Summary
+# 8. Summary
 Write-Step "Build complete! Output files in dist/:"
 Get-ChildItem -Path $DistDir | Select-Object Name, @{Name="SizeMB";Expression={[math]::Round($_.Length / 1MB, 2)}}, LastWriteTime | Format-Table -AutoSize

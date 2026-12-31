@@ -1,6 +1,6 @@
-# Unifonts (v5.4)
+# Unifonts (v5.6)
 
-A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 10**, and **WinUI 3 (Windows App SDK)** to customize Windows system fonts, bundled with the **Khmer Unicode** font collection and Khmer keyboard layout installer.
+A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 10**, and **WinUI 3 (Windows App SDK)** to customize Windows system fonts, bundled with the **Khmer Unicode** font collection, Khmer keyboard layout installer, and the **Unifonts Khmer Proofing & Dictionary Add-in for Microsoft Word**.
 
 ---
 
@@ -33,6 +33,7 @@ A modern **Windows 11 Fluent Design** desktop utility built with **C#**, **.NET 
 
 The installer bundles:
 - **Unifonts** (self-contained WinUI 3 app, no separate runtime required)
+- **Khmer Proofing & Dictionary Add-in for Microsoft Word** (`KhmerWordAddIn` — native `.NET 10` COM add-in with live above-cursor `Agentos UI` suggestion badges, full 44k RAC Khmer dictionary, spell & grammar review pane, ZWSP word-wrap fixer, Coeng/Unicode repair, Limon → Unicode converter, Numbers → Khmer Words, and official Cambodian lunar date & letterhead inserter)
 - **Khmer Unicode & AgentOS TrueType fonts** (`fonts/`) — AgentosUI, AgKhmer series, Khmer OS series, and system fallback fonts
 - **Khmer Keyboard Layout** (`khmermac/`) + typing guide (`How_to_type_Khmer_Unicode.ver1.1km.pdf`)
 
@@ -52,11 +53,11 @@ Every push to `main` or `v*` tag automatically builds and attaches the following
 
 | Package | Target | Description |
 | --- | --- | --- |
-| `Unifonts-5.4-win-universal.exe` | x64 & ARM64 | All-in-one installer (auto-detects architecture) |
-| `Unifonts-5.4-win-x64.exe` | x64 | Windows x64 installer |
-| `Unifonts-5.4-win-arm64.exe` | ARM64 | Windows ARM64 installer |
-| `Unifonts-5.4.0-Portable-win-x64.zip` | x64 | Portable self-contained app |
-| `Unifonts-5.4.0-Portable-win-arm64.zip` | ARM64 | Portable self-contained app |
+| `Unifonts-5.6-win-universal.exe` | x64 & ARM64 | All-in-one installer (auto-detects architecture, includes Word Add-in) |
+| `Unifonts-5.6-win-x64.exe` | x64 | Windows x64 installer (includes Word Add-in) |
+| `Unifonts-5.6-win-arm64.exe` | ARM64 | Windows ARM64 installer (includes Word Add-in) |
+| `Unifonts-5.6.0-Portable-win-x64.zip` | x64 | Portable self-contained app |
+| `Unifonts-5.6.0-Portable-win-arm64.zip` | ARM64 | Portable self-contained app |
 
 ---
 
@@ -98,13 +99,13 @@ After publishing `publish\win-x64` and `publish\win-arm64`, compile [install_scr
 
 ```powershell
 # Universal Installer (bundles both x64 and ARM64)
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=universal /DMyAppVersion=5.4 /DMyPublishDirX64=publish\win-x64 /DMyPublishDirArm64=publish\win-arm64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=universal /DMyAppVersion=5.6 /DMyPublishDirX64=publish\win-x64 /DMyPublishDirArm64=publish\win-arm64 /DMyWordAddInDirX64=publish\word-addin-x64 /DMyWordAddInDirArm64=publish\word-addin-arm64 install_script.iss
 
 # x64-only Installer
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=x64 /DMyAppVersion=5.4 /DMyPublishDir=publish\win-x64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=x64 /DMyAppVersion=5.6 /DMyPublishDir=publish\win-x64 /DMyWordAddInDir=publish\word-addin-x64 install_script.iss
 
 # ARM64-only Installer
-& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=arm64 /DMyAppVersion=5.4 /DMyPublishDir=publish\win-arm64 install_script.iss
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyArch=arm64 /DMyAppVersion=5.6 /DMyPublishDir=publish\win-arm64 /DMyWordAddInDir=publish\word-addin-arm64 install_script.iss
 ```
 
 Compiled installers are written to `dist/`.
@@ -121,10 +122,13 @@ Compiled installers are written to `dist/`.
 │   ├── Pages/                 # SystemFontsPage, FontExplorerPage, SettingsPage
 │   ├── Properties/            # win-x64 and win-arm64 publish profiles
 │   └── Services/              # FontSessionService, Win32FontMetricsService, LocalizationService, AppSettingsService
+├── KhmerProofing.Core/        # Pure C# Khmer NLP, 44k RAC dictionary, SymSpell, Lunar Calendar
+├── KhmerWordAddIn/            # Native .NET 10 COM Add-in for Microsoft Word (Agentos UI)
+├── Tests/                     # Automated xUnit test suite for KhmerProofing.Core
 ├── fonts/                     # Khmer Unicode & AgentOS TrueType font pack
 ├── khmermac/                  # Khmer keyboard layout installer
 ├── .github/workflows/         # Automated x64, ARM64 & Universal CI/CD pipeline
-└── install_script.iss         # Inno Setup 6 installer script (v5.4)
+└── install_script.iss         # Inno Setup 6 installer script (v5.6)
 ```
 
 ---

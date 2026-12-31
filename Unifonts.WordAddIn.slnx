@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="KhmerProofing.Core/KhmerProofing.Core.csproj" />
+  <Project Path="KhmerWordAddIn/KhmerWordAddIn.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+  </Project>
+  <Project Path="Tests/KhmerProofing.Core.Tests/KhmerProofing.Core.Tests.csproj" />
+</Solution>

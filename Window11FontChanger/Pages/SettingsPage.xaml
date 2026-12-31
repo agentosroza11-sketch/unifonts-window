@@ -466,7 +466,7 @@
                                                     x:Name="AboutVersionBadge"
                                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="v5.4.0" />
+                                                    Text="v5.6.0" />
                                             </Border>
                                         </StackPanel>
                                         <TextBlock

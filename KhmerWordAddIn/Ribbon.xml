@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="OnRibbonLoad">
+  <ribbon>
+    <tabs>
+      <tab id="TabUnifontsKhmer" label="Unifont">
+
+        <group id="GroupProofing" label="ពិនិត្យអក្ខរាវិរុទ្ធ">
+          <button id="BtnCheckDocument"
+                  label="ពិនិត្យអក្ខរាវិរុទ្ធ"
+                  supertip="ស្កេនឯកសារទាំងមូល (ទំព័រ តារាង ក្បាល និងជើងទំព័រ) ដើម្បីពិនិត្យអក្ខរាវិរុទ្ធ និងវេយ្យាករណ៍ខ្មែរ។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnCheckDocument" />
+          <button id="BtnToggleReviewPane"
+                  label="ផ្ទាំងត្រួតពិនិត្យ"
+                  supertip="បើក ឬបិទផ្ទាំងត្រួតពិនិត្យកំហុសអក្ខរាវិរុទ្ធខ្មែរ។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnToggleReviewPane" />
+          <toggleButton id="BtnToggleAutoSuggest"
+                        label="ណែនាំពាក្យផ្ទាល់"
+                        supertip="បង្ហាញពាក្យខ្មែរណែនាំដោយស្វ័យប្រវត្តិពេលកំពុងវាយអត្ថបទ (ចុច Tab ឬចុចលើពាក្យដើម្បីបញ្ចូល)។"
+                        size="large"
+                        getImage="GetRibbonImage"
+                        getPressed="GetAutoSuggestPressed"
+                        onAction="OnToggleAutoSuggest" />
+        </group>
+
+        <group id="GroupKhmerTools" label="ឧបករណ៍ខ្មែរ">
+          <button id="BtnToKhmerDigits"
+                  label="123 → ១២៣"
+                  supertip="បំប្លែងលេខអារ៉ាប់ (0-9) ទៅជាលេខខ្មែរ (០-៩)។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnToKhmerDigits" />
+          <button id="BtnNumberToWords"
+                  label="លេខ → អក្សរ"
+                  supertip="បំប្លែងលេខ ឬចំនួនទឹកប្រាក់ដែលបានជ្រើសទៅជាអក្សរខ្មែរផ្លូវការ។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnNumberToWords" />
+        </group>
+
+        <group id="GroupCalendar" label="កាលបរិច្ឆេទ និងក្បាលលិខិត">
+          <button id="BtnInsertKhmerDate"
+                  label="កាលបរិច្ឆេទខ្មែរ"
+                  supertip="បញ្ចូលកាលបរិច្ឆេទចន្ទគតិ និងសុរិយគតិផ្លូវការរបស់កម្ពុជាថ្ងៃនេះ។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnInsertKhmerDate" />
+          <button id="BtnInsertOfficialHeader"
+                  label="ក្បាលលិខិតផ្លូវការ"
+                  supertip="បញ្ចូលក្បាលលិខិតផ្លូវការព្រះរាជាណាចក្រកម្ពុជា (Khmer OS Muol Light + ក្បាច់ Tacteing)។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnInsertOfficialHeader" />
+        </group>
+
+        <group id="GroupDictionary" label="វចនានុក្រម">
+          <button id="BtnToggleDictionaryPane"
+                  label="វចនានុក្រមខ្មែរ"
+                  supertip="រុករកពាក្យខ្មែរជាង ៤៤,០០០ ពាក្យ បន្ថែមពាក្យថ្មី និងនាំចូល/នាំចេញឯកសារ CSV។"
+                  size="large"
+                  getImage="GetRibbonImage"
+                  onAction="OnToggleDictionaryPane" />
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

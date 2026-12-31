@@ -13,8 +13,8 @@ public sealed class LocalizationService
         ["app_title"] = "Unifonts",
         ["window_title"] = "Unifonts",
         ["subtitle"] = "Customize Windows 11 system fonts for title bars, menus, icons, and dialogs.",
-        ["version"] = "5.4",
-        ["version_full"] = "5.4.0",
+        ["version"] = "5.6",
+        ["version_full"] = "5.6.0",
 
         // Navigation
         ["nav_system_fonts"] = "System Fonts",
@@ -196,8 +196,8 @@ public sealed class LocalizationService
         ["app_title"] = "Unifonts",
         ["window_title"] = "Unifonts",
         ["subtitle"] = "ប្ដូរពុម្ពអក្សរប្រព័ន្ធ Windows 11 សម្រាប់របារចំណងជើង ម៉ឺនុយ រូបតំណាង និងប្រអប់សារ។",
-        ["version"] = "5.4",
-        ["version_full"] = "5.4.0",
+        ["version"] = "5.6",
+        ["version_full"] = "5.6.0",
 
         // Navigation
         ["nav_system_fonts"] = "ពុម្ពអក្សរប្រព័ន្ធ",

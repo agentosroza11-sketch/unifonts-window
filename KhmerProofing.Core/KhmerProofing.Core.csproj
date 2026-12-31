@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>KhmerProofing.Core</RootNamespace>
+    <AssemblyName>KhmerProofing.Core</AssemblyName>
+    <Version>5.6.0</Version>
+    <Description>Pure C# Khmer Unicode normalization, Viterbi segmentation, SymSpell + confusion-matrix spell checking, grammar checking, lunar calendar, and legacy font conversion engine.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Resources\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

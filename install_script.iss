@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "5.4"
+  #define MyAppVersion "5.6"
 #endif
 
 ; Supported values for MyArch: "x64", "arm64", or "universal" (bundles both x64 and ARM64)
@@ -8,11 +8,11 @@
 #endif
 
 #ifndef MyPublishDirX64
-  #define MyPublishDirX64 "Window11FontChanger\bin\Release\net10.0-windows10.0.26100.0\win-x64\publish"
+  #define MyPublishDirX64 "publish\win-x64"
 #endif
 
 #ifndef MyPublishDirArm64
-  #define MyPublishDirArm64 "Window11FontChanger\bin\Release\net10.0-windows10.0.26100.0\win-arm64\publish"
+  #define MyPublishDirArm64 "publish\win-arm64"
 #endif
 
 #ifndef MyPublishDir
@@ -20,6 +20,22 @@
     #define MyPublishDir MyPublishDirArm64
   #else
     #define MyPublishDir MyPublishDirX64
+  #endif
+#endif
+
+#ifndef MyWordAddInDirX64
+  #define MyWordAddInDirX64 "publish\word-addin-x64"
+#endif
+
+#ifndef MyWordAddInDirArm64
+  #define MyWordAddInDirArm64 "publish\word-addin-arm64"
+#endif
+
+#ifndef MyWordAddInDir
+  #if MyArch == "arm64"
+    #define MyWordAddInDir MyWordAddInDirArm64
+  #else
+    #define MyWordAddInDir MyWordAddInDirX64
   #endif
 #endif
 
@@ -62,6 +78,10 @@ ArchitecturesAllowed=x64compatible arm64
 ArchitecturesInstallIn64BitMode=x64compatible arm64
 #endif
 
+[Tasks]
+Name: "wordaddin"; Description: "Install Unifont Khmer Proofing && Dictionary Add-in for Microsoft Word (44k RAC Dictionary, Live Suggestions, Lunar Calendar)"; GroupDescription: "Microsoft Word Integration:"
+Name: "khmerpro"; Description: "Install KhmerPro Keyboard Layout (Khmer Mac / Unicode Keyboard)"; GroupDescription: "Keyboard Layout:"
+
 [Files]
 ; WinUI 3 Unifonts application (self-contained)
 #if MyArch == "universal"
@@ -70,6 +90,15 @@ Source: "{#MyPublishDirArm64}\*"; DestDir: "{app}\Unifonts"; Flags: ignoreversio
 #else
 Source: "{#MyPublishDir}\*"; DestDir: "{app}\Unifonts"; Flags: ignoreversion recursesubdirs createallsubdirs
 #endif
+
+; Khmer Proofing & Dictionary Add-in for Microsoft Word (self-contained .NET 10 COM Host + 44k RAC Dictionary)
+#if MyArch == "universal"
+Source: "{#MyWordAddInDirX64}\*"; DestDir: "{app}\WordAddIn"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: wordaddin; Check: not IsARM64
+Source: "{#MyWordAddInDirArm64}\*"; DestDir: "{app}\WordAddIn"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: wordaddin; Check: IsARM64
+#else
+Source: "{#MyWordAddInDir}\*"; DestDir: "{app}\WordAddIn"; Flags: ignoreversion recursesubdirs createallsubdirs; Tasks: wordaddin
+#endif
+Source: "KhmerWordAddIn\Register-KhmerWordAddIn.ps1"; DestDir: "{app}\WordAddIn"; Flags: ignoreversion; Tasks: wordaddin
 
 ; Guides and reference images
 Source: "How_to_type_Khmer_Unicode.ver1.1km.pdf"; DestDir: "{app}"; Flags: ignoreversion
@@ -226,6 +255,40 @@ Root: "HKLM"; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\Fonts"; Valu
 Root: "HKLM"; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\Fonts"; ValueType: string; ValueName: "Segoe UI Semibold (TrueType)"; ValueData: "seguisb_0.ttf"
 Root: "HKLM"; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\Fonts"; ValueType: string; ValueName: "Segoe UI Semilight (TrueType)"; ValueData: "segoeuisl_0.ttf"
 
+; Unifont Khmer Proofing & Dictionary Word COM Add-in registration (HKLM + HKCU for reliable Click-to-Run Word loading, clean uninstall)
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\InprocServer32"; ValueType: string; ValueData: "{app}\WordAddIn\KhmerWordAddIn.comhost.dll"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\ProgID"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn\CLSID"; ValueType: string; ValueData: "{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A201}"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.ReviewPane"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A201}\InprocServer32"; ValueType: string; ValueData: "{app}\WordAddIn\KhmerWordAddIn.comhost.dll"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A201}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A201}\ProgID"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.ReviewPane"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn.ReviewPane"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.ReviewPane"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn.ReviewPane\CLSID"; ValueType: string; ValueData: "{{69F87C44-8E22-4B79-9D7A-1035E6A1A201}"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A202}"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.DictionaryPane"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A202}\InprocServer32"; ValueType: string; ValueData: "{app}\WordAddIn\KhmerWordAddIn.comhost.dll"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A202}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A202}\ProgID"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.DictionaryPane"; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn.DictionaryPane"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn.DictionaryPane"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn.DictionaryPane\CLSID"; ValueType: string; ValueData: "{{69F87C44-8E22-4B79-9D7A-1035E6A1A202}"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Unifont Khmer Proofing & Dictionary"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: string; ValueName: "Description"; ValueData: "Khmer spell checker, live suggestion badges, 44k RAC dictionary, and lunar calendar for Microsoft Word."; Tasks: wordaddin
+Root: "HKLM"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: wordaddin
+
+; Also register under HKCU so any prior user-level entry points to the installed WordAddIn and Word loads it immediately
+Root: "HKCU"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\InprocServer32"; ValueType: string; ValueData: "{app}\WordAddIn\KhmerWordAddIn.comhost.dll"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Classes\CLSID\{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}\ProgID"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn"; ValueType: string; ValueData: "Unifonts.KhmerWordAddIn"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Classes\Unifonts.KhmerWordAddIn\CLSID"; ValueType: string; ValueData: "{{69F87C44-8E22-4B79-9D7A-1035E6A1A200}"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Unifont Khmer Proofing & Dictionary"; Flags: uninsdeletekey; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: string; ValueName: "Description"; ValueData: "Khmer spell checker, live suggestion badges, 44k RAC dictionary, and lunar calendar for Microsoft Word."; Tasks: wordaddin
+Root: "HKCU"; Subkey: "Software\Microsoft\Office\Word\Addins\Unifonts.KhmerWordAddIn"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: wordaddin
+
 [Icons]
 Name: "{group}\Unifonts"; Filename: "{app}\Unifonts\Unifonts.exe"; IconFilename: "{app}\Unifonts\Assets\AppIcon.ico"
 Name: "{group}\How to type Khmer"; Filename: "{app}\How_to_type_Khmer_Unicode.ver1.1km.pdf"
@@ -235,7 +298,7 @@ Name: "{group}\Uninstall"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Unifonts"; Filename: "{app}\Unifonts\Unifonts.exe"; IconFilename: "{app}\Unifonts\Assets\AppIcon.ico"
 
 [Run]
-Filename: "{app}\khmermac\setup.exe"; Description: "Install Khmer Keyboard Layout"; Flags: postinstall skipifsilent nowait
+Filename: "{app}\khmermac\setup.exe"; StatusMsg: "Installing KhmerPro Keyboard Layout..."; Flags: waituntilterminated; Tasks: khmerpro
 Filename: "{app}\Unifonts\Unifonts.exe"; Description: "Launch Unifonts"; Flags: postinstall nowait skipifsilent
 Filename: "https://web.facebook.com/profile.php?id=61594875583287"; Description: "Open Application Website"; Flags: shellexec postinstall unchecked
 
@@ -476,4 +539,10 @@ begin
       DelTree(GetBackupDir(), True, True, True);
     RemoveDir(ExpandConstant('{app}'));
   end;
+end;
+
+function UninstallNeedRestart(): Boolean;
+begin
+  // Prompt user to reboot after uninstall finishes so restored Windows system fonts take full effect
+  Result := True;
 end;
